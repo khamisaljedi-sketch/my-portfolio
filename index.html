@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaCode — ملتقى الإبداع والكود والمستقبل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;800;900&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#04060C;--deep:#080D18;--panel:#0C1220;--card:#101828;--card2:#141E2E;
+  --emerald:#00E5A0;--emerald2:#00C987;--emerald-dim:rgba(0,229,160,.08);
+  --violet:#7C3AED;--violet2:#9D5CF6;--violet-dim:rgba(124,58,237,.08);
+  --gold:#F4C542;--gold2:#F9D96A;--gold-dim:rgba(244,197,66,.07);
+  --cyan:#22D3EE;--cyan-dim:rgba(34,211,238,.07);
+  --text:#EDF2F7;--muted:#64748B;--muted2:#94A3B8;
+  --border:rgba(0,229,160,.1);--border2:rgba(0,229,160,.22);
+  --border-v:rgba(124,58,237,.15);
+  --pt:.4s;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--void);color:var(--text);font-family:'Cairo',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cur{width:10px;height:10px;border-radius:50%;position:fixed;pointer-events:none;z-index:9999;background:var(--emerald);mix-blend-mode:screen;transition:transform .15s,background .2s,width .2s,height .2s;}
+#cur-ring{width:30px;height:30px;border:1.5px solid rgba(0,229,160,.3);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;}
+#cur.h{transform:scale(2.8);background:var(--gold);}
+#cur-ring.h{transform:scale(1.5);border-color:rgba(244,197,66,.4);}
+
+/* GRID */
+.gbg{position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,.018) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;z-index:0;}
+
+/* AURORA BG */
+.aurora{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.aurora::before{content:'';position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,.055) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:auroraMove 12s ease-in-out infinite;}
+.aurora::after{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.05) 0%,transparent 70%);top:20%;right:5%;animation:auroraMove2 15s ease-in-out infinite;}
+@keyframes auroraMove{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-55%) scale(1.12);}}
+@keyframes auroraMove2{0%,100%{transform:scale(1) translateY(0);}50%{transform:scale(1.2) translateY(-40px);}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:70px;padding:0 52px;display:flex;align-items:center;justify-content:space-between;background:rgba(4,6,12,.9);backdrop-filter:blur(28px);border-bottom:1px solid var(--border);}
+
+/* LOGO */
+.logo-wrap{display:flex;align-items:center;gap:14px;text-decoration:none;cursor:none;}
+.logo-mark{width:48px;height:48px;position:relative;flex-shrink:0;}
+.logo-mark svg{width:48px;height:48px;filter:drop-shadow(0 0 16px rgba(0,229,160,.5)) drop-shadow(0 0 32px rgba(124,58,237,.3));}
+.logo-type{display:flex;flex-direction:column;line-height:1;}
+.logo-name{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.52rem;letter-spacing:-0.5px;background:linear-gradient(130deg,var(--emerald) 0%,var(--cyan) 40%,var(--violet2) 80%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-family:'Space Mono',monospace;font-size:.52rem;color:var(--muted2);letter-spacing:2.5px;margin-top:3px;text-transform:uppercase;}
+
+/* NAV LINKS */
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none;}
+.nav-links a{padding:8px 13px;border-radius:9px;color:var(--muted2);text-decoration:none;font-size:.84rem;font-weight:600;transition:all .22s;cursor:none;display:flex;align-items:center;gap:5px;}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:rgba(0,229,160,.07);}
+.nav-links a.active{color:var(--emerald);}
+.nav-cta-link{background:linear-gradient(135deg,var(--emerald2),var(--emerald)) !important;color:#030810 !important;font-weight:800 !important;box-shadow:0 0 22px rgba(0,229,160,.22);}
+.nav-cta-link:hover{box-shadow:0 0 40px rgba(0,229,160,.45) !important;transform:translateY(-2px);}
+
+/* LANG TOGGLE */
+.lang-btn{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:50px;padding:6px 14px;cursor:none;transition:all .25s;margin-right:8px;}
+.lang-btn:hover{border-color:var(--border2);background:var(--card2);}
+.lang-flag{font-size:1rem;}
+.lang-label{font-size:.75rem;font-weight:700;color:var(--muted2);letter-spacing:.5px;font-family:'Outfit',sans-serif;}
+.lang-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);animation:pls 2s infinite;}
+@keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(0,229,160,.4);}50%{box-shadow:0 0 0 5px rgba(0,229,160,0);}}
+
+.mob-menu{display:none;background:none;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 12px;font-size:1.1rem;cursor:none;}
+
+/* PAGE SYSTEM */
+.page{display:none;min-height:100vh;padding-top:70px;position:relative;z-index:1;opacity:0;transform:translateY(18px);transition:opacity var(--pt) ease,transform var(--pt) ease;}
+.page.active{display:block;opacity:1;transform:translateY(0);}
+
+/* UTILS */
+.sec{padding:90px 52px;}
+.sec-dark{background:var(--deep);}
+.sec-head{text-align:center;margin-bottom:68px;}
+.section-tag{display:inline-flex;align-items:center;gap:7px;background:var(--emerald-dim);border:1px solid rgba(0,229,160,.18);color:var(--emerald);padding:5px 17px;border-radius:50px;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;font-family:'Outfit',sans-serif;}
+.section-tag-v{background:var(--violet-dim);border-color:rgba(124,58,237,.2);color:var(--violet2);}
+.section-tag-g{background:var(--gold-dim);border-color:rgba(244,197,66,.2);color:var(--gold);}
+.sec-head h2{font-family:'Tajawal',sans-serif;font-size:clamp(1.9rem,3.6vw,2.9rem);font-weight:900;line-height:1.15;margin-bottom:14px;}
+.sec-head p{color:var(--muted2);font-size:1rem;max-width:520px;margin:0 auto;line-height:1.9;}
+.em{background:linear-gradient(130deg,var(--emerald),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.em-v{background:linear-gradient(130deg,var(--violet2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .6s;}
+.rv.vis{opacity:1;transform:translateY(0);}
+
+/* HERO */
+.hero{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:60px 52px;position:relative;overflow:hidden;}
+.hero-content{text-align:center;position:relative;z-index:2;max-width:960px;}
+.hero-badge{display:inline-flex;align-items:center;gap:9px;background:rgba(0,229,160,.07);border:1px solid rgba(0,229,160,.18);border-radius:50px;padding:8px 22px;font-size:.78rem;color:var(--emerald);margin-bottom:38px;animation:fadeDown .7s ease both;font-family:'Outfit',sans-serif;letter-spacing:.5px;}
+.pulse{width:8px;height:8px;background:var(--emerald);border-radius:50%;animation:pls 2s infinite;}
+
+.hero h1{font-family:'Tajawal',sans-serif;font-size:clamp(2.5rem,5.5vw,4.8rem);font-weight:900;line-height:1.08;margin-bottom:28px;animation:fadeUp .7s .15s ease both;}
+.hero p{font-size:1.08rem;color:var(--muted2);max-width:620px;margin:0 auto 52px;line-height:1.95;animation:fadeUp .7s .3s ease both;}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp .7s .45s ease both;}
+
+/* HERO LOGO BIG */
+.hero-logo-big{margin:0 auto 36px;animation:fadeDown .8s ease both;}
+.hero-logo-big svg{width:100px;height:100px;filter:drop-shadow(0 0 30px rgba(0,229,160,.45)) drop-shadow(0 0 60px rgba(124,58,237,.3));}
+
+/* STATS */
+.stats-bar{display:flex;justify-content:center;flex-wrap:wrap;margin-top:68px;padding-top:44px;border-top:1px solid var(--border);gap:0;animation:fadeUp .7s .6s ease both;}
+.stat{text-align:center;padding:0 44px;border-left:1px solid var(--border);}
+.stat:last-child{border-left:none;}
+.stat-n{font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:900;background:linear-gradient(130deg,var(--emerald),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.stat-l{font-size:.76rem;color:var(--muted2);margin-top:5px;}
+
+/* FLOATING ELEMENTS */
+.flt{position:absolute;pointer-events:none;animation:floatY 7s infinite ease-in-out;}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+.flt-code{font-family:'Space Mono',monospace;font-size:.68rem;color:rgba(0,229,160,.12);}
+.flt-shape{border-radius:50%;opacity:.06;}
+
+/* BUTTONS */
+.btn-e{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--emerald2),var(--emerald));color:#030810;padding:14px 32px;border-radius:12px;font-weight:800;font-size:.94rem;text-decoration:none;transition:all .28s;box-shadow:0 0 26px rgba(0,229,160,.2);font-family:'Cairo',sans-serif;border:none;cursor:none;}
+.btn-e:hover{transform:translateY(-3px);box-shadow:0 0 44px rgba(0,229,160,.4);}
+.btn-v{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;padding:14px 32px;border-radius:12px;font-weight:700;font-size:.94rem;text-decoration:none;transition:all .28s;box-shadow:0 0 22px rgba(124,58,237,.2);font-family:'Cairo',sans-serif;border:none;cursor:none;}
+.btn-v:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(124,58,237,.4);}
+.btn-ghost{display:inline-flex;align-items:center;gap:9px;background:transparent;color:var(--text);padding:14px 32px;border-radius:12px;font-weight:600;font-size:.94rem;text-decoration:none;border:1px solid var(--border);transition:all .28s;font-family:'Cairo',sans-serif;cursor:none;}
+.btn-ghost:hover{border-color:var(--border2);background:var(--emerald-dim);transform:translateY(-3px);}
+.btn-sm{padding:10px 22px !important;font-size:.82rem !important;}
+
+/* SERVICES */
+.srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(308px,1fr));gap:20px;max-width:1160px;margin:0 auto;}
+.srv-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:32px;position:relative;overflow:hidden;transition:all .35s;cursor:none;}
+.srv-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--srv-line,linear-gradient(90deg,var(--emerald),var(--cyan)));opacity:0;transition:opacity .35s;}
+.srv-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,var(--srv-glow,rgba(0,229,160,.06)) 0%,transparent 65%);opacity:0;transition:opacity .35s;}
+.srv-card:hover{border-color:var(--border2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.45);}
+.srv-card:hover::before,.srv-card:hover::after{opacity:1;}
+.srv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.srv-icon{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;}
+.srv-num{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:rgba(255,255,255,.04);}
+.srv-card h3{font-family:'Tajawal',sans-serif;font-size:1.18rem;font-weight:800;margin-bottom:10px;}
+.srv-card p{color:var(--muted2);font-size:.87rem;line-height:1.8;margin-bottom:20px;}
+.srv-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.stag{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:4px 11px;border-radius:7px;font-size:.7rem;color:var(--muted2);transition:all .3s;}
+.srv-card:hover .stag{background:rgba(0,229,160,.05);border-color:rgba(0,229,160,.14);color:var(--emerald);}
+
+/* PORTFOLIO */
+.pf-tabs{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:50px;}
+.pf-tab{background:transparent;border:1px solid var(--border);color:var(--muted2);padding:9px 21px;border-radius:50px;font-size:.82rem;cursor:none;transition:all .25s;font-family:'Cairo',sans-serif;font-weight:600;}
+.pf-tab.active,.pf-tab:hover{background:linear-gradient(135deg,var(--emerald2),var(--emerald));color:#030810;border-color:transparent;box-shadow:0 0 20px rgba(0,229,160,.2);}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px;max-width:1160px;margin:0 auto;}
+.pf-card{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--border);transition:all .38s;cursor:none;}
+.pf-card:hover{transform:translateY(-8px);box-shadow:0 30px 80px rgba(0,0,0,.5);border-color:var(--border2);}
+.pf-thumb{height:210px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.pf-ovl{position:absolute;inset:0;background:rgba(4,6,12,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity .3s;backdrop-filter:blur(5px);}
+.pf-card:hover .pf-ovl{opacity:1;}
+.pf-meta{padding:22px;}
+.pf-cat{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;font-family:'Outfit',sans-serif;}
+.pf-meta h3{font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:6px;}
+.pf-meta p{color:var(--muted2);font-size:.82rem;line-height:1.7;}
+
+/* IDENTITY */
+.brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(338px,1fr));gap:22px;max-width:1160px;margin:0 auto;}
+.brand-card{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--border);transition:all .38s;cursor:none;}
+.brand-card:hover{transform:translateY(-7px);box-shadow:0 28px 72px rgba(0,0,0,.5);border-color:var(--border2);}
+.brand-prev{height:218px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.brand-info{padding:22px;}
+.brand-info h3{font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:6px;}
+.brand-info p{color:var(--muted2);font-size:.82rem;line-height:1.7;margin-bottom:12px;}
+.bpills{display:flex;flex-wrap:wrap;gap:6px;}
+.bpill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:3px 10px;border-radius:6px;font-size:.7rem;color:var(--muted2);}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:68px;align-items:center;max-width:1100px;margin:0 auto;}
+.about-text h2{font-family:'Tajawal',sans-serif;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:900;margin-bottom:18px;line-height:1.2;}
+.about-text p{color:var(--muted2);font-size:.94rem;line-height:1.9;margin-bottom:16px;}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px;}
+.val{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:all .28s;}
+.val:hover{border-color:var(--border2);transform:translateY(-3px);}
+.val-ico{font-size:1.4rem;margin-bottom:9px;}
+.val h4{font-size:.87rem;font-weight:700;margin-bottom:5px;}
+.val p{font-size:.78rem;color:var(--muted2);line-height:1.6;margin:0;}
+.about-vis{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:34px;text-align:center;position:relative;overflow:hidden;}
+.about-vis::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--emerald),var(--cyan),var(--violet2),var(--gold));}
+.tech-ring{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;}
+.tech-p{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:10px 6px;text-align:center;font-size:.72rem;color:var(--muted2);transition:all .28s;cursor:none;}
+.tech-p:hover{background:var(--emerald-dim);border-color:rgba(0,229,160,.2);color:var(--emerald);}
+.tech-p .ti{display:block;font-size:1.25rem;margin-bottom:5px;}
+
+/* TEAM */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:22px;max-width:1100px;margin:0 auto;}
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px 22px;text-align:center;transition:all .35s;cursor:none;position:relative;overflow:hidden;}
+.team-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--tc,linear-gradient(90deg,var(--emerald),var(--cyan)));transform:scaleX(0);transition:transform .35s;}
+.team-card:hover{transform:translateY(-6px);border-color:var(--border2);background:var(--card2);}
+.team-card:hover::after{transform:scaleX(1);}
+.team-ava{width:74px;height:74px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:2rem;border:2px solid var(--border);}
+.team-card h3{font-family:'Tajawal',sans-serif;font-size:1.02rem;font-weight:800;margin-bottom:4px;}
+.team-role{font-size:.76rem;color:var(--emerald);margin-bottom:12px;letter-spacing:.5px;font-family:'Outfit',sans-serif;}
+.team-card p{color:var(--muted2);font-size:.78rem;line-height:1.65;margin-bottom:14px;}
+.t-skills{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;}
+.tsk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05);padding:3px 9px;border-radius:6px;font-size:.68rem;color:var(--muted2);}
+
+/* SKILLS */
+.skl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:16px;max-width:1100px;margin:0 auto;}
+.skl{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 16px;text-align:center;transition:all .3s;cursor:none;}
+.skl:hover{transform:translateY(-4px) scale(1.02);border-color:var(--border2);background:var(--card2);}
+.skl-ico{font-size:2.1rem;margin-bottom:12px;display:block;}
+.skl h4{font-size:.86rem;font-weight:700;margin-bottom:10px;}
+.skl-bar{background:rgba(255,255,255,.05);border-radius:4px;height:3px;overflow:hidden;}
+.skl-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--emerald2),var(--cyan));}
+.skl-pct{font-size:.68rem;color:var(--muted2);margin-top:5px;}
+
+/* TIMELINE */
+.tl{max-width:800px;margin:0 auto;position:relative;}
+.tl::before{content:'';position:absolute;right:50%;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,transparent,var(--emerald) 20%,var(--violet2) 80%,transparent);transform:translateX(50%);}
+.tl-item{display:flex;gap:30px;margin-bottom:42px;align-items:flex-start;}
+.tl-item:nth-child(odd){flex-direction:row-reverse;}
+.tl-body{flex:1;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;transition:all .28s;}
+.tl-body:hover{border-color:var(--border2);box-shadow:0 8px 28px rgba(0,0,0,.3);}
+.tl-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;border:2px solid var(--border);background:var(--deep);position:relative;z-index:2;}
+.tl-date{font-size:.7rem;color:var(--emerald);letter-spacing:1px;margin-bottom:6px;font-family:'Outfit',sans-serif;}
+.tl-body h3{font-family:'Tajawal',sans-serif;font-weight:800;margin-bottom:6px;font-size:.97rem;}
+.tl-body p{color:var(--muted2);font-size:.83rem;line-height:1.75;}
+
+/* CONTACT */
+.ct-wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:56px;align-items:start;}
+.cinfo h3{font-family:'Tajawal',sans-serif;font-size:1.55rem;font-weight:900;margin-bottom:13px;}
+.cinfo>p{color:var(--muted2);font-size:.92rem;line-height:1.85;margin-bottom:32px;}
+.citem{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.cico{width:44px;height:44px;background:var(--emerald-dim);border:1px solid rgba(0,229,160,.15);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}
+.ctxt strong{display:block;color:var(--text);font-size:.9rem;margin-bottom:2px;}
+.ctxt span,.ctxt a{color:var(--muted2);font-size:.83rem;}
+.ctxt a{text-decoration:none;transition:color .2s;}
+.ctxt a:hover{color:var(--emerald);}
+.cform{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:38px;}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:.8rem;color:var(--muted2);margin-bottom:6px;font-weight:600;font-family:'Outfit',sans-serif;}
+.fg input,.fg select,.fg textarea{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:12px 16px;color:var(--text);font-family:'Cairo',sans-serif;font-size:.87rem;outline:none;transition:border-color .25s,background .25s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(0,229,160,.35);background:var(--emerald-dim);}
+.fg textarea{min-height:110px;resize:vertical;}
+.fg select option{background:var(--card);}
+
+/* FOOTER */
+footer{background:var(--void);border-top:1px solid var(--border);padding:64px 52px 34px;position:relative;z-index:1;}
+.ft-top{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:52px;margin-bottom:52px;}
+.ft-brand p{color:var(--muted2);font-size:.84rem;line-height:1.8;margin:13px 0 20px;max-width:268px;}
+.ft-social{display:flex;gap:9px;}
+.soc{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;text-decoration:none;transition:all .25s;cursor:none;}
+.soc:hover{background:var(--emerald-dim);border-color:var(--border2);transform:translateY(-2px);}
+.ft-col h4{font-family:'Outfit',sans-serif;font-weight:800;margin-bottom:20px;font-size:.92rem;color:var(--text);}
+.ft-col ul{list-style:none;}
+.ft-col ul li{margin-bottom:10px;}
+.ft-col ul a{color:var(--muted2);text-decoration:none;font-size:.83rem;transition:color .22s;cursor:none;}
+.ft-col ul a:hover{color:var(--emerald);}
+.ft-bot{border-top:1px solid var(--border);padding-top:26px;display:flex;align-items:center;justify-content:space-between;}
+.ft-bot p{color:var(--muted);font-size:.78rem;}
+
+/* NOTIF */
+.notif{position:fixed;bottom:26px;right:26px;z-index:999;background:var(--card);border:1px solid rgba(0,229,160,.25);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:11px;box-shadow:0 10px 40px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .4s;pointer-events:none;}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif p{font-size:.86rem;font-weight:700;}
+.notif span{font-size:.74rem;color:var(--muted2);}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(4,6,12,.92);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(10px);}
+.modal.open{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:44px;max-width:540px;width:92%;position:relative;animation:fadeUp .35s ease both;}
+
+/* LANG SPECIFIC */
+[data-lang="en"]{font-family:'Outfit','Cairo',sans-serif;}
+[data-lang="en"] .sec-head h2,[data-lang="en"] .about-text h2,[data-lang="en"] h3{font-family:'Outfit',sans-serif;}
+[data-lang="en"] nav ul a,[data-lang="en"] .logo-sub{font-family:'Outfit',sans-serif;}
+
+/* ANIMATIONS */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--void);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,160,.25);border-radius:3px;}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  nav{padding:0 18px;}
+  .nav-links{display:none;}.nav-links.open{display:flex;flex-direction:column;position:fixed;top:70px;left:0;right:0;background:rgba(4,6,12,.97);padding:18px;border-bottom:1px solid var(--border);z-index:190;}
+  .mob-menu{display:block;}
+  .sec{padding:64px 20px;}
+  .hero{padding:48px 20px;}
+  .about-grid{grid-template-columns:1fr;}
+  .about-vis{display:none;}
+  .stats-bar{flex-direction:column;gap:26px;}.stat{border:none;}
+  .ct-wrap{grid-template-columns:1fr;}.f-row{grid-template-columns:1fr;}
+  .ft-top{grid-template-columns:1fr 1fr;}
+  .tl::before{display:none;}.tl-item,.tl-item:nth-child(odd){flex-direction:column;}
+  footer{padding:50px 20px 28px;}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div class="gbg"></div>
+<div class="aurora"></div>
+
+<!-- FLOATING BG CODE -->
+<div class="flt flt-code" style="top:16%;left:2%;animation-delay:0s">nexa.forge(future)</div>
+<div class="flt flt-code" style="top:28%;right:3%;animation-delay:1.3s">const design = ∞</div>
+<div class="flt flt-code" style="bottom:32%;left:3%;animation-delay:2.2s">await code.dream()</div>
+<div class="flt flt-code" style="bottom:18%;right:4%;animation-delay:.8s">render(tomorrow)</div>
+<div class="flt flt-code" style="top:52%;left:1.5%;animation-delay:3.1s">NexaCode.run()</div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="mainNav">
+  <a href="#" class="logo-wrap" onclick="navigate('home');return false;">
+    <div class="logo-mark">
+      <!-- NEXACODE LOGO SVG -->
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="emerGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00E5A0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+          <linearGradient id="violGrad" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#7C3AED"/><stop offset="1" stop-color="#9D5CF6"/></linearGradient>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4C542"/><stop offset="1" stop-color="#F9D96A"/></linearGradient>
+          <radialGradient id="glow1" cx="50%" cy="50%" r="50%"><stop stop-color="#00E5A0" stop-opacity=".2"/><stop offset="1" stop-color="#00E5A0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <!-- OUTER HEXAGON / CIRCUIT RING -->
+        <circle cx="28" cy="28" r="26" stroke="url(#emerGrad)" stroke-width="1.2" stroke-dasharray="5 3" opacity=".4"/>
+        <!-- INNER CIRCUIT LINES -->
+        <line x1="28" y1="4" x2="28" y2="12" stroke="url(#emerGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="28" y1="44" x2="28" y2="52" stroke="url(#emerGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="4" y1="28" x2="12" y2="28" stroke="url(#violGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="44" y1="28" x2="52" y2="28" stroke="url(#violGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- DIAGONAL ACCENTS -->
+        <line x1="9" y1="9" x2="15" y2="15" stroke="url(#goldGrad)" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+        <line x1="47" y1="9" x2="41" y2="15" stroke="url(#goldGrad)" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+        <!-- N LETTER STYLIZED -->
+        <path d="M18 36V20L28 34V20" stroke="url(#emerGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- X ACCENT -->
+        <path d="M31 24L38 34M38 24L31 34" stroke="url(#violGrad)" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <!-- CENTER DOT -->
+        <circle cx="28" cy="28" r="3" fill="url(#goldGrad)"/>
+        <!-- GLOW -->
+        <circle cx="28" cy="28" r="26" fill="url(#glow1)"/>
+        <!-- CORNER DOTS -->
+        <circle cx="28" cy="5" r="1.5" fill="url(#emerGrad)"/>
+        <circle cx="28" cy="51" r="1.5" fill="url(#emerGrad)"/>
+        <circle cx="5" cy="28" r="1.5" fill="url(#violGrad)"/>
+        <circle cx="51" cy="28" r="1.5" fill="url(#violGrad)"/>
+      </svg>
+    </div>
+    <div class="logo-type">
+      <span class="logo-name">NexaCode</span>
+      <span class="logo-sub" id="logo-sub-txt">nexus of design & code</span>
+    </div>
+  </a>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="navigate('home');return false;" data-page="home" class="active" data-ar="🏠 الرئيسية" data-en="🏠 Home">🏠 الرئيسية</a></li>
+    <li><a href="#" onclick="navigate('about');return false;" data-page="about" data-ar="👁️ عنّا" data-en="👁️ About">👁️ عنّا</a></li>
+    <li><a href="#" onclick="navigate('services');return false;" data-page="services" data-ar="⚡ الخدمات" data-en="⚡ Services">⚡ الخدمات</a></li>
+    <li><a href="#" onclick="navigate('portfolio');return false;" data-page="portfolio" data-ar="🏆 الأعمال" data-en="🏆 Portfolio">🏆 الأعمال</a></li>
+    <li><a href="#" onclick="navigate('identity');return false;" data-page="identity" data-ar="🎨 الهوية" data-en="🎨 Branding">🎨 الهوية</a></li>
+    <li><a href="#" onclick="navigate('team');return false;" data-page="team" data-ar="👥 الفريق" data-en="👥 Team">👥 الفريق</a></li>
+    <li><a href="#" onclick="navigate('contact');return false;" data-page="contact" class="nav-cta-link" data-ar="📬 تواصل" data-en="📬 Contact">📬 تواصل</a></li>
+  </ul>
+
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">
+      <span class="lang-flag" id="langFlag">🇺🇸</span>
+      <span class="lang-label" id="langLabel">EN</span>
+      <div class="lang-dot"></div>
+    </button>
+    <button class="mob-menu" onclick="toggleMob()">☰</button>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE: HOME ══════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-logo-big">
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hEmerGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00E5A0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+          <linearGradient id="hViolGrad" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#7C3AED"/><stop offset="1" stop-color="#9D5CF6"/></linearGradient>
+          <linearGradient id="hGoldGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4C542"/><stop offset="1" stop-color="#F9D96A"/></linearGradient>
+          <radialGradient id="hGlow" cx="50%" cy="50%" r="50%"><stop stop-color="#00E5A0" stop-opacity=".15"/><stop offset="1" stop-color="#00E5A0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="28" cy="28" r="26" stroke="url(#hEmerGrad)" stroke-width="1.2" stroke-dasharray="5 3" opacity=".4"/>
+        <line x1="28" y1="4" x2="28" y2="12" stroke="url(#hEmerGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="28" y1="44" x2="28" y2="52" stroke="url(#hEmerGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="4" y1="28" x2="12" y2="28" stroke="url(#hViolGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="44" y1="28" x2="52" y2="28" stroke="url(#hViolGrad)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="9" y1="9" x2="15" y2="15" stroke="url(#hGoldGrad)" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+        <line x1="47" y1="9" x2="41" y2="15" stroke="url(#hGoldGrad)" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+        <path d="M18 36V20L28 34V20" stroke="url(#hEmerGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M31 24L38 34M38 24L31 34" stroke="url(#hViolGrad)" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <circle cx="28" cy="28" r="3" fill="url(#hGoldGrad)"/>
+        <circle cx="28" cy="28" r="26" fill="url(#hGlow)"/>
+        <circle cx="28" cy="5" r="1.5" fill="url(#hEmerGrad)"/>
+        <circle cx="28" cy="51" r="1.5" fill="url(#hEmerGrad)"/>
+        <circle cx="5" cy="28" r="1.5" fill="url(#hViolGrad)"/>
+        <circle cx="51" cy="28" r="1.5" fill="url(#hViolGrad)"/>
+      </svg>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge"><div class="pulse"></div><span data-ar="متاح للمشاريع الجديدة · 2025" data-en="Available for new projects · 2025">متاح للمشاريع الجديدة · 2025</span></div>
+      <h1 data-ar="ملتقى الإبداع<br>والكود <span class='em'>والمستقبل</span>" data-en="Where Design Meets Code<br>and <span class='em'>The Future</span>">ملتقى الإبداع<br>والكود <span class="em">والمستقبل</span></h1>
+      <p data-ar="NexaCode — نقطة تقاطع التصميم والبرمجة والاستشراف. نبني تجارب رقمية تتخطى التوقعات وتُعيد تعريف ما يمكن صنعه على الويب." data-en="NexaCode — the nexus of design, code, and vision. We build digital experiences that exceed expectations and redefine what the web can be.">NexaCode — نقطة تقاطع التصميم والبرمجة والاستشراف. نبني تجارب رقمية تتخطى التوقعات وتُعيد تعريف ما يمكن صنعه على الويب.</p>
+      <div class="hero-btns">
+        <button class="btn-e" onclick="navigate('portfolio')" data-ar="🚀 استعرض أعمالنا" data-en="🚀 View Our Work">🚀 استعرض أعمالنا</button>
+        <button class="btn-ghost" onclick="navigate('contact')" data-ar="💬 ابدأ مشروعك" data-en="💬 Start a Project">💬 ابدأ مشروعك</button>
+      </div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-n" data-target="150">0</div><div class="stat-l" data-ar="مشروع مُنجز" data-en="Projects Done">مشروع مُنجز</div></div>
+        <div class="stat"><div class="stat-n" data-target="98">0</div><div class="stat-l" data-ar="عميل راضٍ" data-en="Happy Clients">عميل راضٍ</div></div>
+        <div class="stat"><div class="stat-n" data-target="12">0</div><div class="stat-l" data-ar="متخصص في الفريق" data-en="Team Members">متخصص في الفريق</div></div>
+        <div class="stat"><div class="stat-n" data-target="5">0</div><div class="stat-l" data-ar="سنوات خبرة" data-en="Years of Experience">سنوات خبرة</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT PREVIEW -->
+  <section class="sec sec-dark rv-section">
+    <div class="about-grid">
+      <div class="about-text rv">
+        <div class="section-tag" data-ar="🔥 من نحن" data-en="🔥 Who We Are">🔥 من نحن</div>
+        <h2 data-ar="نصنع رقمياً من <span class='em'>فلسطين</span> للعالم" data-en="Crafting Digitally from <span class='em'>Palestine</span> to the World">نصنع رقمياً من <span class="em">فلسطين</span> للعالم</h2>
+        <p data-ar="NexaCode ليست مجرد وكالة — نحن نقطة التقاء المصممين والمطورين الذين يرون المستقبل بوضوح ويبنونه بدقة. كل مشروع هو رسالة نرسلها للعالم." data-en="NexaCode isn't just an agency — we are the nexus where visionary designers and expert developers meet to build the digital future with precision and clarity.">NexaCode ليست مجرد وكالة — نحن نقطة التقاء المصممين والمطورين الذين يرون المستقبل بوضوح ويبنونه بدقة. كل مشروع هو رسالة نرسلها للعالم.</p>
+        <div class="vals">
+          <div class="val"><div class="val-ico">🎯</div><h4 data-ar="هادف دائماً" data-en="Always Purposeful">هادف دائماً</h4><p data-ar="كل قرار يخدم هدف المشروع" data-en="Every decision serves the project goal">كل قرار يخدم هدف المشروع</p></div>
+          <div class="val"><div class="val-ico">🔭</div><h4 data-ar="نستشرف المستقبل" data-en="Future-Focused">نستشرف المستقبل</h4><p data-ar="نبني اليوم ما يحتاجه الغد" data-en="We build today what tomorrow needs">نبني اليوم ما يحتاجه الغد</p></div>
+          <div class="val"><div class="val-ico">💎</div><h4 data-ar="جودة بلا تنازل" data-en="Uncompromising Quality">جودة بلا تنازل</h4><p data-ar="نرفض الوسطية معياراً" data-en="We reject mediocrity as a standard">نرفض الوسطية معياراً</p></div>
+          <div class="val"><div class="val-ico">🤝</div><h4 data-ar="شراكة حقيقية" data-en="True Partnership">شراكة حقيقية</h4><p data-ar="نعمل معك لا لك" data-en="We work with you, not for you">نعمل معك لا لك</p></div>
+        </div>
+        <br><button class="btn-e" onclick="navigate('about')" style="margin-top:8px" data-ar="اعرف أكثر عنّا ←" data-en="Learn More About Us ←">اعرف أكثر عنّا ←</button>
+      </div>
+      <div class="about-vis rv">
+        <div style="font-size:3.2rem;margin-bottom:14px">⚡</div>
+        <h3 style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.25rem;margin-bottom:7px" data-ar="ترسانة التقنيات" data-en="Technology Arsenal">ترسانة التقنيات</h3>
+        <p style="color:var(--muted2);font-size:.82rem" data-ar="نتقن أدوات العصر" data-en="We master modern tools">نتقن أدوات العصر</p>
+        <div class="tech-ring">
+          <div class="tech-p"><span class="ti">🎨</span>Figma</div><div class="tech-p"><span class="ti">⚛️</span>React</div>
+          <div class="tech-p"><span class="ti">⚡</span>JS/TS</div><div class="tech-p"><span class="ti">🐘</span>PHP</div>
+          <div class="tech-p"><span class="ti">▲</span>Next</div><div class="tech-p"><span class="ti">🔺</span>Vue</div>
+          <div class="tech-p"><span class="ti">🐳</span>Laravel</div><div class="tech-p"><span class="ti">🗄️</span>MySQL</div>
+          <div class="tech-p"><span class="ti">🍃</span>Mongo</div><div class="tech-p"><span class="ti">🐋</span>Docker</div>
+          <div class="tech-p"><span class="ti">☁️</span>AWS</div><div class="tech-p"><span class="ti">🔧</span>Git</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES PREVIEW -->
+  <section class="sec rv-section">
+    <div class="sec-head rv"><div class="section-tag" data-ar="⚡ تخصصاتنا" data-en="⚡ Our Specialties">⚡ تخصصاتنا</div><h2 data-ar="كل ما تحتاجه <span class='em'>هنا</span>" data-en="Everything You Need <span class='em'>Here</span>">كل ما تحتاجه <span class="em">هنا</span></h2><p data-ar="فريق متكامل يغطي كل جانب من بناء الويب الحديث" data-en="A complete team covering every aspect of modern web development">فريق متكامل يغطي كل جانب من بناء الويب الحديث</p></div>
+    <div class="srv-grid">
+      <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#00E5A0,#22D3EE);--srv-glow:rgba(0,229,160,.06)"><div class="srv-head"><div class="srv-icon" style="background:rgba(0,229,160,.1);color:#00E5A0">🎨</div><span class="srv-num">01</span></div><h3 data-ar="تصميم UX/UI" data-en="UX/UI Design">تصميم UX/UI</h3><p data-ar="نصمم تجارب تأسر القلوب وواجهات تبهر العيون. بحوث مستخدم حقيقية وتصاميم مبنية على بيانات." data-en="We design experiences that captivate and interfaces that amaze — built on real user research and data.">نصمم تجارب تأسر القلوب وواجهات تبهر العيون. بحوث مستخدم حقيقية وتصاميم مبنية على بيانات.</p><div class="srv-tags"><span class="stag">Figma</span><span class="stag">Prototyping</span><span class="stag">User Research</span><span class="stag">Design Systems</span></div></div>
+      <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#F4C542,#F9D96A);--srv-glow:rgba(244,197,66,.06);animation-delay:.1s"><div class="srv-head"><div class="srv-icon" style="background:rgba(244,197,66,.1);color:#F4C542">⚛️</div><span class="srv-num">02</span></div><h3 data-ar="تطوير Frontend" data-en="Frontend Development">تطوير Frontend</h3><p data-ar="واجهات تفاعلية متجاوبة مع أداء فائق — React وVue وNext.js على أعلى مستوى." data-en="Blazing-fast responsive interfaces using React, Vue, and Next.js at the highest level.">واجهات تفاعلية متجاوبة مع أداء فائق — React وVue وNext.js على أعلى مستوى.</p><div class="srv-tags"><span class="stag">React</span><span class="stag">Vue.js</span><span class="stag">Next.js</span><span class="stag">Tailwind</span></div></div>
+      <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#22D3EE,#7C3AED);--srv-glow:rgba(34,211,238,.05);animation-delay:.2s"><div class="srv-head"><div class="srv-icon" style="background:rgba(34,211,238,.1);color:#22D3EE">⚡</div><span class="srv-num">03</span></div><h3 data-ar="JavaScript & TypeScript" data-en="JavaScript & TypeScript">JavaScript & TypeScript</h3><p data-ar="من الأنيميشن المتقن إلى التطبيقات الكاملة — JS هي نبضنا وTS هو دقتنا." data-en="From polished animations to full applications — JS is our pulse and TS is our precision.">من الأنيميشن المتقن إلى التطبيقات الكاملة — JS هي نبضنا وTS هو دقتنا.</p><div class="srv-tags"><span class="stag">TypeScript</span><span class="stag">Node.js</span><span class="stag">WebSocket</span><span class="stag">GraphQL</span></div></div>
+      <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#7C3AED,#9D5CF6);--srv-glow:rgba(124,58,237,.06);animation-delay:.3s"><div class="srv-head"><div class="srv-icon" style="background:rgba(124,58,237,.1);color:#9D5CF6">🐘</div><span class="srv-num">04</span></div><h3 data-ar="PHP & Laravel" data-en="PHP & Laravel">PHP & Laravel</h3><p data-ar="أنظمة قوية وموثوقة تصمد أمام آلاف المستخدمين المتزامنين مع أمان وقابلية توسع حقيقية." data-en="Powerful, reliable systems that handle thousands of concurrent users with real security and scalability.">أنظمة قوية وموثوقة تصمد أمام آلاف المستخدمين المتزامنين مع أمان وقابلية توسع حقيقية.</p><div class="srv-tags"><span class="stag">Laravel</span><span class="stag">REST API</span><span class="stag">Sanctum</span><span class="stag">OOP</span></div></div>
+      <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#EC4899,#F472B6);--srv-glow:rgba(236,72,153,.05);animation-delay:.4s"><div class="srv-head"><div class="srv-icon" style="background:rgba(236,72,153,.1);color:#EC4899">🗄️</div><span class="srv-num">05</span></div><h3 data-ar="قواعد البيانات" data-en="Database Architecture">قواعد البيانات</h3><p data-ar="بنية بيانات محكمة واستعلامات فائقة السرعة — MySQL وMongoDB وPostgreSQL بخبرة حقيقية." data-en="Tight data architecture and lightning-fast queries — MySQL, MongoDB, and PostgreSQL with real expertise.">بنية بيانات محكمة واستعلامات فائقة السرعة — MySQL وMongoDB وPostgreSQL بخبرة حقيقية.</p><div class="srv-tags"><span class="stag">MySQL</span><span class="stag">PostgreSQL</span><span class="stag">MongoDB</span><span class="stag">Redis</span></div></div>
+      <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#F4C542,#00E5A0);--srv-glow:rgba(244,197,66,.05);animation-delay:.5s"><div class="srv-head"><div class="srv-icon" style="background:rgba(244,197,66,.1);color:#F4C542">🎭</div><span class="srv-num">06</span></div><h3 data-ar="الهوية البصرية" data-en="Brand Identity">الهوية البصرية</h3><p data-ar="شعارات تُذكر وهويات متكاملة تُميّزك. نصمم الوجه الذي تستحقه علامتك التجارية." data-en="Memorable logos and complete brand identities that set you apart — we design the face your brand deserves.">شعارات تُذكر وهويات متكاملة تُميّزك. نصمم الوجه الذي تستحقه علامتك التجارية.</p><div class="srv-tags"><span class="stag">Logo Design</span><span class="stag">Brand Guide</span><span class="stag">Visual Identity</span></div></div>
+    </div>
+    <div style="text-align:center;margin-top:44px"><button class="btn-ghost" onclick="navigate('services')" data-ar="استعرض جميع خدماتنا ←" data-en="View All Services ←">استعرض جميع خدماتنا ←</button></div>
+  </section>
+
+  <!-- IDENTITY PREVIEW -->
+  <section class="sec sec-dark rv-section">
+    <div class="sec-head rv"><div class="section-tag section-tag-v" data-ar="🎨 الهوية البصرية" data-en="🎨 Brand Identity">🎨 الهوية البصرية</div><h2 data-ar="نبني <span class='em-v'>هويتك الرقمية</span>" data-en="We Build Your <span class='em-v'>Digital Identity</span>">نبني <span class="em-v">هويتك الرقمية</span></h2><p data-ar="من الشعار إلى دليل العلامة — هوية بصرية تنافس عالمياً" data-en="From logo to brand guide — a visual identity that competes globally">من الشعار إلى دليل العلامة — هوية بصرية تنافس عالمياً</p></div>
+    <div class="brand-grid">
+      <div class="brand-card rv"><div class="brand-prev" style="background:linear-gradient(135deg,#0B1220,#0d2040)"><div style="text-align:center"><div style="font-size:2.5rem;font-family:'Outfit',sans-serif;font-weight:900;background:linear-gradient(130deg,#00E5A0,#22D3EE,#7C3AED,#F4C542);-webkit-background-clip:text;-webkit-text-fill-color:transparent">NX</div><div style="color:#00E5A0;font-size:.66rem;letter-spacing:3px;margin-top:5px;font-family:'Space Mono',monospace">NEXACODE</div><div style="display:flex;gap:7px;margin-top:11px;justify-content:center"><div style="width:16px;height:16px;border-radius:50%;background:#00E5A0"></div><div style="width:16px;height:16px;border-radius:50%;background:#7C3AED"></div><div style="width:16px;height:16px;border-radius:50%;background:#F4C542"></div></div></div></div><div class="brand-info"><h3 data-ar="هوية NexaCode" data-en="NexaCode Brand">هوية NexaCode</h3><p data-ar="زمردي + بنفسجي + ذهبي على أسود عميق — مستقبل التصميم والبرمجة" data-en="Emerald + Violet + Gold on deep black — the future of design and code">زمردي + بنفسجي + ذهبي على أسود عميق — مستقبل التصميم والبرمجة</p><div class="bpills"><span class="bpill">Logo</span><span class="bpill">Colors</span><span class="bpill">Typography</span></div></div></div>
+      <div class="brand-card rv" style="animation-delay:.15s"><div class="brand-prev" style="background:linear-gradient(135deg,#0f1a10,#0a2010)"><div style="text-align:center;padding:20px"><div style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#10B981,#34D399);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.6rem">🌿</div><div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.1rem;color:#fff">NaturaMed</div><div style="color:#10B981;font-size:.64rem;letter-spacing:2px">HERBAL PHARMACY</div></div></div><div class="brand-info"><h3 data-ar="صيدلية نباتية" data-en="Herbal Pharmacy">صيدلية نباتية</h3><p data-ar="ألوان خضراء طبيعية تعكس الصحة والثقة" data-en="Natural green tones reflecting health and trust">ألوان خضراء طبيعية تعكس الصحة والثقة</p><div class="bpills"><span class="bpill">Branding</span><span class="bpill">App Icon</span><span class="bpill">Packaging</span></div></div></div>
+      <div class="brand-card rv" style="animation-delay:.3s"><div class="brand-prev" style="background:linear-gradient(135deg,#160a20,#220d30)"><div style="text-align:center;padding:20px"><div style="font-size:2rem;font-family:'Outfit',sans-serif;font-weight:900;background:linear-gradient(135deg,#8B5CF6,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">LUXE</div><div style="width:100%;height:2px;background:linear-gradient(90deg,transparent,#8B5CF6,#EC4899,transparent);margin:7px 0"></div><div style="color:rgba(255,255,255,.45);font-size:.58rem;letter-spacing:4px">FASHION BOUTIQUE</div></div></div><div class="brand-info"><h3 data-ar="بوتيك أزياء فاخر" data-en="Luxury Fashion Boutique">بوتيك أزياء فاخر</h3><p data-ar="بنفسجي وردي ناعم — فخامة هادئة لعلامات راقية" data-en="Soft violet and pink — quiet luxury for premium brands">بنفسجي وردي ناعم — فخامة هادئة لعلامات راقية</p><div class="bpills"><span class="bpill">Logo</span><span class="bpill">Brand Guide</span><span class="bpill">Social</span></div></div></div>
+      <div class="brand-card rv" style="animation-delay:.45s"><div class="brand-prev" style="background:linear-gradient(135deg,#060e1a,#0a1628)"><div style="text-align:center;padding:16px"><div style="border:2px solid #00E5A0;border-radius:12px;padding:11px 19px;display:inline-block"><div style="font-family:'Space Mono',monospace;color:#00E5A0;font-size:.88rem;font-weight:700">&lt;TechStart/&gt;</div></div><div style="display:flex;justify-content:center;gap:6px;margin-top:11px;flex-wrap:wrap"><span style="background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);color:#00E5A0;padding:3px 8px;border-radius:5px;font-size:.64rem">SaaS</span><span style="background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);color:#00E5A0;padding:3px 8px;border-radius:5px;font-size:.64rem">Startup</span></div></div></div><div class="brand-info"><h3 data-ar="ستارت-أب تقني" data-en="Tech Startup">ستارت-أب تقني</h3><p data-ar="هوية عصرية نظيفة لشركة SaaS ناشئة" data-en="Clean modern identity for a SaaS startup">هوية عصرية نظيفة لشركة SaaS ناشئة</p><div class="bpills"><span class="bpill">Brand</span><span class="bpill">UI Kit</span><span class="bpill">Pitch Deck</span></div></div></div>
+      <div class="brand-card rv" style="animation-delay:.6s"><div class="brand-prev" style="background:linear-gradient(135deg,#100a08,#1a100c)"><div style="text-align:center;padding:16px"><div style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:900;color:#EF4444;letter-spacing:-1px">SPORT<span style="color:#fff">HUB</span></div><div style="width:70%;height:2px;background:#EF4444;margin:5px auto"></div><div style="color:rgba(255,255,255,.4);font-size:.6rem;letter-spacing:3px">FITNESS & SPORTS</div></div></div><div class="brand-info"><h3 data-ar="منصة رياضية" data-en="Sports Platform">منصة رياضية</h3><p data-ar="أحمر ناري وأبيض حاد — طاقة وقوة وتحدي" data-en="Fiery red and sharp white — energy, strength, and challenge">أحمر ناري وأبيض حاد — طاقة وقوة وتحدي</p><div class="bpills"><span class="bpill">Sports Brand</span><span class="bpill">App</span><span class="bpill">Merch</span></div></div></div>
+      <div class="brand-card rv" style="animation-delay:.75s"><div class="brand-prev" style="background:linear-gradient(135deg,#080810,#0c0c1a)"><div style="text-align:center;padding:16px"><div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#F4C542,#D97706);display:flex;align-items:center;justify-content:center;margin:0 auto 7px;font-size:1.4rem">📚</div><div style="font-family:'Outfit',sans-serif;font-weight:900;color:#fff;font-size:1.05rem">EduPath</div><div style="color:#F4C542;font-size:.62rem;letter-spacing:2px">E-LEARNING</div></div></div><div class="brand-info"><h3 data-ar="منصة تعليمية" data-en="E-Learning Platform">منصة تعليمية</h3><p data-ar="ذهبي دافئ يوحي بالمعرفة والطموح" data-en="Warm gold evoking knowledge and ambition">ذهبي دافئ يوحي بالمعرفة والطموح</p><div class="bpills"><span class="bpill">E-Learning</span><span class="bpill">LMS</span><span class="bpill">Mobile App</span></div></div></div>
+    </div>
+    <div style="text-align:center;margin-top:44px"><button class="btn-v" onclick="navigate('identity')" data-ar="عرض جميع الهويات ←" data-en="View All Identities ←">عرض جميع الهويات ←</button></div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="sec rv-section">
+    <div style="max-width:780px;margin:0 auto;text-align:center;background:linear-gradient(135deg,rgba(0,229,160,.06),rgba(124,58,237,.05));border:1px solid rgba(0,229,160,.16);border-radius:28px;padding:56px 38px;position:relative;overflow:hidden;" class="rv">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--emerald),var(--cyan),var(--violet2),var(--gold))"></div>
+      <div style="font-size:2.8rem;margin-bottom:16px">⚡</div>
+      <h2 style="font-family:'Tajawal',sans-serif;font-size:clamp(1.65rem,3.4vw,2.4rem);font-weight:900;margin-bottom:15px" data-ar="لديك مشروع في ذهنك؟ <span class='em'>نحوّله حقيقة.</span>" data-en="Have a project in mind? <span class='em'>Let's make it real.</span>">لديك مشروع في ذهنك؟ <span class="em">نحوّله حقيقة.</span></h2>
+      <p style="color:var(--muted2);font-size:.96rem;line-height:1.9;max-width:500px;margin:0 auto 34px" data-ar="استشارة مجانية · رد خلال 24 ساعة · خميس نضال الجدي يقود فريقك نحو النجاح" data-en="Free consultation · Reply within 24hrs · Khamis Nedal Al-Jedi leads your team to success">استشارة مجانية · رد خلال 24 ساعة · خميس نضال الجدي يقود فريقك نحو النجاح</p>
+      <div style="display:flex;gap:13px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-e" onclick="navigate('contact')" data-ar="🚀 ابدأ مشروعك الآن" data-en="🚀 Start Your Project Now">🚀 ابدأ مشروعك الآن</button>
+        <a href="mailto:khamisaljedi@gmail.com" class="btn-ghost" data-ar="📧 راسلنا مباشرة" data-en="📧 Email Us Directly">📧 راسلنا مباشرة</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ PAGE: ABOUT ══════════ -->
+<div class="page" id="page-about">
+  <section class="sec"><div class="sec-head rv"><div class="section-tag" data-ar="👁️ عن NexaCode" data-en="👁️ About NexaCode">👁️ عن NexaCode</div><h2 data-ar="قصتنا <span class='em'>ورسالتنا</span>" data-en="Our Story <span class='em'>& Mission</span>">قصتنا <span class="em">ورسالتنا</span></h2><p data-ar="كيف بدأنا وإلى أين نمضي" data-en="How we started and where we are heading">كيف بدأنا وإلى أين نمضي</p></div>
+  <div class="about-grid"><div class="about-text rv"><div class="section-tag" data-ar="⚒️ المهمة" data-en="⚒️ Mission">⚒️ المهمة</div><h2 data-ar="<span class='em'>Nexus</span> يعني نقطة التقاء كل شيء" data-en="<span class='em'>Nexus</span> Means Where Everything Meets"><span class="em">Nexus</span> يعني نقطة التقاء كل شيء</h2><p data-ar="بدأت NexaCode من فكرة بسيطة: ماذا لو اجتمع أفضل المصممين وأمهر المطورين في نقطة واحدة؟ اليوم نحن 12 متخصصاً نعمل من البريج، غزة — ونبني للعالم." data-en="NexaCode started from a simple idea: what if the best designers and most skilled developers met at one nexus point? Today we are 12 specialists working from Al-Bureij, Gaza — building for the world.">بدأت NexaCode من فكرة بسيطة: ماذا لو اجتمع أفضل المصممين وأمهر المطورين في نقطة واحدة؟ اليوم نحن 12 متخصصاً نعمل من البريج، غزة — ونبني للعالم.</p><p data-ar="كل مشروع نأخذه هو رسالة نرسلها — دليل أن فلسطين تصنع الجودة وتُصدّرها." data-en="Every project we take is a message we send — proof that Palestine creates quality and exports it.">كل مشروع نأخذه هو رسالة نرسلها — دليل أن فلسطين تصنع الجودة وتُصدّرها.</p><div class="vals"><div class="val"><div class="val-ico">🎯</div><h4 data-ar="الهدف أولاً" data-en="Goal First">الهدف أولاً</h4><p data-ar="كل قرار يخدم المشروع" data-en="Every decision serves the project">كل قرار يخدم المشروع</p></div><div class="val"><div class="val-ico">🔭</div><h4 data-ar="استشراف المستقبل" data-en="Future Vision">استشراف المستقبل</h4><p data-ar="نبني ما يحتاجه الغد" data-en="We build what tomorrow needs">نبني ما يحتاجه الغد</p></div><div class="val"><div class="val-ico">🌍</div><h4 data-ar="صُنع في فلسطين" data-en="Made in Palestine">صُنع في فلسطين</h4><p data-ar="نفخر بجذورنا ونعمل للعالم" data-en="Proud of our roots, working for the world">نفخر بجذورنا ونعمل للعالم</p></div><div class="val"><div class="val-ico">📈</div><h4 data-ar="نتائج قابلة للقياس" data-en="Measurable Results">نتائج قابلة للقياس</h4><p data-ar="نبني ما يُحدث فارقاً حقيقياً" data-en="We build what makes a real difference">نبني ما يُحدث فارقاً حقيقياً</p></div></div></div>
+  <div class="about-vis rv"><div style="font-size:3rem;margin-bottom:14px">🇵🇸</div><h3 style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.2rem;margin-bottom:7px" data-ar="صُنع في فلسطين" data-en="Made in Palestine">صُنع في فلسطين</h3><p style="color:var(--muted2);font-size:.82rem;margin-bottom:18px" data-ar="البريج، قطاع غزة — نبني للعالم" data-en="Al-Bureij, Gaza — building for the world">البريج، قطاع غزة — نبني للعالم</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;text-align:center"><div style="background:var(--emerald-dim);border:1px solid var(--border);border-radius:12px;padding:15px"><div style="font-size:1.4rem;font-family:'Outfit',sans-serif;font-weight:900;color:var(--emerald)">+150</div><div style="font-size:.73rem;color:var(--muted2)" data-ar="مشروع" data-en="Projects">مشروع</div></div><div style="background:var(--gold-dim);border:1px solid rgba(244,197,66,.15);border-radius:12px;padding:15px"><div style="font-size:1.4rem;font-family:'Outfit',sans-serif;font-weight:900;color:var(--gold)">+5</div><div style="font-size:.73rem;color:var(--muted2)" data-ar="سنوات" data-en="Years">سنوات</div></div><div style="background:var(--violet-dim);border:1px solid var(--border-v);border-radius:12px;padding:15px"><div style="font-size:1.4rem;font-family:'Outfit',sans-serif;font-weight:900;color:var(--violet2)">12</div><div style="font-size:.73rem;color:var(--muted2)" data-ar="متخصص" data-en="Specialists">متخصص</div></div><div style="background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.12);border-radius:12px;padding:15px"><div style="font-size:1.4rem;font-family:'Outfit',sans-serif;font-weight:900;color:var(--cyan)">98%</div><div style="font-size:.73rem;color:var(--muted2)" data-ar="رضا" data-en="Satisfaction">رضا</div></div></div></div></div></section>
+  <section class="sec sec-dark"><div class="sec-head rv"><div class="section-tag section-tag-g" data-ar="📅 يومياتنا" data-en="📅 Daily Work">📅 يومياتنا</div><h2 data-ar="ماذا نصنع <span class='em'>الآن؟</span>" data-en="What Are We <span class='em'>Building Now?</span>">ماذا نصنع <span class="em">الآن؟</span></h2></div>
+  <div class="tl"><div class="tl-item rv"><div class="tl-body"><div class="tl-date" data-ar="اليوم · 09:00 ص" data-en="Today · 09:00 AM">اليوم · 09:00 ص</div><h3 data-ar="🎨 تسليم تصميم عيادة طبية" data-en="🎨 Medical Clinic Design Delivered">🎨 تسليم تصميم عيادة طبية</h3><p data-ar="أتمم فريق UX نموذج Figma الكامل مع 24 شاشة تفاعلية وتقرير بحث مستخدم شامل." data-en="The UX team completed the full Figma prototype with 24 interactive screens and a comprehensive user research report.">أتمم فريق UX نموذج Figma الكامل مع 24 شاشة تفاعلية وتقرير بحث مستخدم شامل.</p></div><div class="tl-dot" style="background:var(--emerald-dim);border-color:rgba(0,229,160,.3);color:var(--emerald)">🎨</div><div style="flex:1"></div></div>
+  <div class="tl-item rv"><div style="flex:1"></div><div class="tl-dot" style="background:rgba(244,197,66,.1);border-color:rgba(244,197,66,.3);color:var(--gold)">⚛️</div><div class="tl-body"><div class="tl-date" data-ar="اليوم · 11:30 ص" data-en="Today · 11:30 AM">اليوم · 11:30 ص</div><h3 data-ar="⚛️ إطلاق مكتبة React مخصصة" data-en="⚛️ Custom React Library Launched">⚛️ إطلاق مكتبة React مخصصة</h3><p data-ar="نشر 40+ component مع Storybook وتوثيق كامل — جاهز للإنتاج." data-en="Published 40+ components with Storybook and complete documentation — production ready.">نشر 40+ component مع Storybook وتوثيق كامل — جاهز للإنتاج.</p></div></div>
+  <div class="tl-item rv"><div class="tl-body"><div class="tl-date" data-ar="أمس · 04:00 م" data-en="Yesterday · 4:00 PM">أمس · 04:00 م</div><h3 data-ar="⚡ Lighthouse Score: 62 → 97" data-en="⚡ Lighthouse Score: 62 → 97">⚡ Lighthouse Score: 62 → 97</h3><p data-ar="حسّنا أداء متجر إلكتروني عبر Lazy Loading وضغط الأصول وتحسين CSS." data-en="Improved an e-commerce store's performance via Lazy Loading, asset compression, and CSS optimization.">حسّنا أداء متجر إلكتروني عبر Lazy Loading وضغط الأصول وتحسين CSS.</p></div><div class="tl-dot" style="background:var(--violet-dim);border-color:var(--border-v);color:var(--violet2)">⚡</div><div style="flex:1"></div></div></div></section>
+</div>
+
+<!-- ══════════ PAGE: SERVICES ══════════ -->
+<div class="page" id="page-services">
+  <section class="sec"><div class="sec-head rv"><div class="section-tag" data-ar="⚡ خدماتنا" data-en="⚡ Our Services">⚡ خدماتنا</div><h2 data-ar="كل ما تحتاجه <span class='em'>في مكان واحد</span>" data-en="Everything You Need <span class='em'>In One Place</span>">كل ما تحتاجه <span class="em">في مكان واحد</span></h2><p data-ar="فريق متكامل يغطي كل جانب من جوانب بناء الويب الحديث" data-en="A complete team covering every aspect of modern web building">فريق متكامل يغطي كل جانب من جوانب بناء الويب الحديث</p></div>
+  <div class="srv-grid">
+    <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#00E5A0,#22D3EE);--srv-glow:rgba(0,229,160,.06)"><div class="srv-head"><div class="srv-icon" style="background:rgba(0,229,160,.1);color:#00E5A0">🎨</div><span class="srv-num">01</span></div><h3>UX/UI Design</h3><p data-ar="بحوث مستخدم حقيقية، wireframes دقيقة، نماذج تفاعلية، وتسليم جاهز للتطوير." data-en="Real user research, precise wireframes, interactive prototypes, and dev-ready deliverables.">بحوث مستخدم حقيقية، wireframes دقيقة، نماذج تفاعلية، وتسليم جاهز للتطوير.</p><div class="srv-tags"><span class="stag">Figma</span><span class="stag">Adobe XD</span><span class="stag">Prototyping</span><span class="stag">Usability Testing</span><span class="stag">Design Systems</span></div></div>
+    <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#F4C542,#22D3EE);--srv-glow:rgba(244,197,66,.05);animation-delay:.1s"><div class="srv-head"><div class="srv-icon" style="background:rgba(244,197,66,.1);color:#F4C542">⚛️</div><span class="srv-num">02</span></div><h3>Frontend Development</h3><p data-ar="واجهات تفاعلية متجاوبة مبنية بأحدث الأطر — React وVue وNext.js — مع أداء لا يُضاهى." data-en="Responsive interactive interfaces built with the latest frameworks — React, Vue, Next.js — with unmatched performance.">واجهات تفاعلية متجاوبة مبنية بأحدث الأطر — React وVue وNext.js — مع أداء لا يُضاهى.</p><div class="srv-tags"><span class="stag">React</span><span class="stag">Vue.js</span><span class="stag">Next.js</span><span class="stag">Tailwind</span><span class="stag">Three.js</span></div></div>
+    <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#22D3EE,#7C3AED);--srv-glow:rgba(34,211,238,.05);animation-delay:.2s"><div class="srv-head"><div class="srv-icon" style="background:rgba(34,211,238,.1);color:#22D3EE">⚡</div><span class="srv-num">03</span></div><h3>JavaScript & TypeScript</h3><p data-ar="تطبيقات Full-Stack، بث مباشر بـ WebSocket، وAPIs رشيقة بـ GraphQL." data-en="Full-Stack applications, live streaming with WebSocket, and elegant APIs with GraphQL.">تطبيقات Full-Stack، بث مباشر بـ WebSocket، وAPIs رشيقة بـ GraphQL.</p><div class="srv-tags"><span class="stag">Node.js</span><span class="stag">TypeScript</span><span class="stag">WebSocket</span><span class="stag">GraphQL</span><span class="stag">Express</span></div></div>
+    <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#7C3AED,#9D5CF6);--srv-glow:rgba(124,58,237,.06);animation-delay:.3s"><div class="srv-head"><div class="srv-icon" style="background:rgba(124,58,237,.1);color:#9D5CF6">🐘</div><span class="srv-num">04</span></div><h3>PHP & Laravel</h3><p data-ar="أنظمة قوية قابلة للتوسع تخدم الملايين — Laravel كإطار وWordPress كنظام إدارة." data-en="Powerful scalable systems serving millions — Laravel as framework and WordPress as CMS.">أنظمة قوية قابلة للتوسع تخدم الملايين — Laravel كإطار وWordPress كنظام إدارة.</p><div class="srv-tags"><span class="stag">Laravel 11</span><span class="stag">WordPress</span><span class="stag">REST API</span><span class="stag">Sanctum</span><span class="stag">Filament</span></div></div>
+    <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#EC4899,#7C3AED);--srv-glow:rgba(236,72,153,.05);animation-delay:.4s"><div class="srv-head"><div class="srv-icon" style="background:rgba(236,72,153,.1);color:#EC4899">🗄️</div><span class="srv-num">05</span></div><h3 data-ar="قواعد البيانات" data-en="Database Architecture">قواعد البيانات</h3><p data-ar="تصميم بنية بيانات محكمة، تحسين استعلامات، نسخ احتياطية، وأمان كامل." data-en="Tight database architecture design, query optimization, backups, and full security.">تصميم بنية بيانات محكمة، تحسين استعلامات، نسخ احتياطية، وأمان كامل.</p><div class="srv-tags"><span class="stag">MySQL</span><span class="stag">PostgreSQL</span><span class="stag">MongoDB</span><span class="stag">Redis</span><span class="stag">Indexing</span></div></div>
+    <div class="srv-card rv" style="--srv-line:linear-gradient(90deg,#F4C542,#00E5A0);--srv-glow:rgba(244,197,66,.05);animation-delay:.5s"><div class="srv-head"><div class="srv-icon" style="background:rgba(244,197,66,.1);color:#F4C542">🎭</div><span class="srv-num">06</span></div><h3 data-ar="الهوية البصرية" data-en="Brand Identity">الهوية البصرية</h3><p data-ar="شعارات احترافية، أدلة العلامة التجارية، تصاميم سوشيال ميديا، وهويات متكاملة تُنافس عالمياً." data-en="Professional logos, brand guidelines, social media designs, and complete identities that compete globally.">شعارات احترافية، أدلة العلامة التجارية، تصاميم سوشيال ميديا، وهويات متكاملة تُنافس عالمياً.</p><div class="srv-tags"><span class="stag">Logo Design</span><span class="stag">Brand Guide</span><span class="stag">Social Media</span><span class="stag">Print Design</span></div></div>
+  </div></section>
+  <!-- SKILLS -->
+  <section class="sec sec-dark"><div class="sec-head rv"><div class="section-tag section-tag-g" data-ar="💪 مهاراتنا" data-en="💪 Our Skills">💪 مهاراتنا</div><h2 data-ar="ترسانة <span class='em-v'>التقنيات</span>" data-en="The Technology <span class='em-v'>Arsenal</span>">ترسانة <span class="em-v">التقنيات</span></h2></div>
+  <div class="skl-grid">
+    <div class="skl rv"><span class="skl-ico">🎨</span><h4>Figma</h4><div class="skl-bar"><div class="skl-fill" style="width:95%"></div></div><div class="skl-pct">95%</div></div>
+    <div class="skl rv"><span class="skl-ico">⚛️</span><h4>React</h4><div class="skl-bar"><div class="skl-fill" style="width:92%"></div></div><div class="skl-pct">92%</div></div>
+    <div class="skl rv"><span class="skl-ico">🟨</span><h4>JavaScript</h4><div class="skl-bar"><div class="skl-fill" style="width:96%"></div></div><div class="skl-pct">96%</div></div>
+    <div class="skl rv"><span class="skl-ico">🐘</span><h4>PHP</h4><div class="skl-bar"><div class="skl-fill" style="width:90%"></div></div><div class="skl-pct">90%</div></div>
+    <div class="skl rv"><span class="skl-ico">▲</span><h4>Next.js</h4><div class="skl-bar"><div class="skl-fill" style="width:88%"></div></div><div class="skl-pct">88%</div></div>
+    <div class="skl rv"><span class="skl-ico">🔺</span><h4>Vue.js</h4><div class="skl-bar"><div class="skl-fill" style="width:85%"></div></div><div class="skl-pct">85%</div></div>
+    <div class="skl rv"><span class="skl-ico">🐳</span><h4>Laravel</h4><div class="skl-bar"><div class="skl-fill" style="width:93%"></div></div><div class="skl-pct">93%</div></div>
+    <div class="skl rv"><span class="skl-ico">🗄️</span><h4>MySQL</h4><div class="skl-bar"><div class="skl-fill" style="width:91%"></div></div><div class="skl-pct">91%</div></div>
+    <div class="skl rv"><span class="skl-ico">🍃</span><h4>MongoDB</h4><div class="skl-bar"><div class="skl-fill" style="width:82%"></div></div><div class="skl-pct">82%</div></div>
+    <div class="skl rv"><span class="skl-ico">🟦</span><h4>TypeScript</h4><div class="skl-bar"><div class="skl-fill" style="width:87%"></div></div><div class="skl-pct">87%</div></div>
+    <div class="skl rv"><span class="skl-ico">🐋</span><h4>Docker</h4><div class="skl-bar"><div class="skl-fill" style="width:80%"></div></div><div class="skl-pct">80%</div></div>
+    <div class="skl rv"><span class="skl-ico">☁️</span><h4>AWS</h4><div class="skl-bar"><div class="skl-fill" style="width:78%"></div></div><div class="skl-pct">78%</div></div>
+  </div></section>
+</div>
+
+<!-- ══════════ PAGE: PORTFOLIO ══════════ -->
+<div class="page" id="page-portfolio">
+  <section class="sec"><div class="sec-head rv"><div class="section-tag" data-ar="🏆 الأعمال" data-en="🏆 Portfolio">🏆 الأعمال</div><h2 data-ar="ما صنعناه <span class='em'>بأيدينا</span>" data-en="What We Built <span class='em'>With Our Hands</span>">ما صنعناه <span class="em">بأيدينا</span></h2></div>
+  <div class="pf-tabs rv"><button class="pf-tab active" onclick="filterPF('all',this)" data-ar="الكل" data-en="All">الكل</button><button class="pf-tab" onclick="filterPF('uxui',this)">UX/UI</button><button class="pf-tab" onclick="filterPF('fe',this)">Frontend</button><button class="pf-tab" onclick="filterPF('js',this)">JavaScript</button><button class="pf-tab" onclick="filterPF('php',this)">PHP</button><button class="pf-tab" onclick="filterPF('db',this)" data-ar="قواعد البيانات" data-en="Database">قواعد البيانات</button><button class="pf-tab" onclick="filterPF('brand',this)" data-ar="الهوية" data-en="Branding">الهوية</button></div>
+  <div class="pf-grid" id="pfGrid">
+    <div class="pf-card" data-c="uxui"><div class="pf-thumb" style="background:linear-gradient(135deg,#080d18,#0d2040)"><div style="text-align:center"><div style="font-size:2.8rem">🎨</div><div style="color:#00E5A0;font-size:.68rem;letter-spacing:2px;margin-top:7px;font-family:'Space Mono',monospace">UX/UI</div></div><div class="pf-ovl"><button class="btn-e btn-sm" onclick="showModal('تطبيق توصيل غذاء','تجربة مستخدم كاملة مع 24 شاشة تفاعلية وبحوث مستخدم معمقة وخرائط رحلة المستخدم الكاملة.','Food Delivery App','Complete UX with 24 interactive screens, deep user research, and full user journey maps.')">تفاصيل</button></div></div><div class="pf-meta"><div class="pf-cat" style="color:#00E5A0">UX/UI Design</div><h3 data-ar="تطبيق توصيل غذاء" data-en="Food Delivery App">تطبيق توصيل غذاء</h3><p data-ar="24 شاشة تفاعلية مع بحوث مستخدم معمقة" data-en="24 interactive screens with deep user research">24 شاشة تفاعلية مع بحوث مستخدم معمقة</p></div></div>
+    <div class="pf-card" data-c="fe"><div class="pf-thumb" style="background:linear-gradient(135deg,#080d18,#0d200f)"><div style="text-align:center"><div style="font-size:2.8rem">⚛️</div><div style="color:#00E5A0;font-size:.68rem;letter-spacing:2px;margin-top:7px;font-family:'Space Mono',monospace">REACT</div></div><div class="pf-ovl"><button class="btn-e btn-sm" onclick="showModal('لوحة تحكم تحليلية','داشبورد بيانات حية مع رسوم بيانية متحركة React + Charts.js وتحديث فوري.','Analytics Dashboard','Live data dashboard with animated React + Charts.js visualizations and real-time updates.')">تفاصيل</button></div></div><div class="pf-meta"><div class="pf-cat" style="color:var(--gold)">Frontend/React</div><h3 data-ar="لوحة تحكم تحليلية" data-en="Analytics Dashboard">لوحة تحكم تحليلية</h3><p data-ar="بيانات حية مع رسوم بيانية متحركة" data-en="Live data with animated charts">بيانات حية مع رسوم بيانية متحركة</p></div></div>
+    <div class="pf-card" data-c="js"><div class="pf-thumb" style="background:linear-gradient(135deg,#080d18,#20160a)"><div style="text-align:center"><div style="font-size:2.8rem">⚡</div><div style="color:var(--gold);font-size:.68rem;letter-spacing:2px;margin-top:7px;font-family:'Space Mono',monospace">NODE.JS</div></div><div class="pf-ovl"><button class="btn-e btn-sm" onclick="showModal('منصة بث مباشر','نظام streaming فوري بـ WebSocket وNode.js يدعم آلاف المستخدمين المتزامنين.','Live Streaming Platform','Real-time streaming system with WebSocket and Node.js supporting thousands of concurrent users.')">تفاصيل</button></div></div><div class="pf-meta"><div class="pf-cat" style="color:var(--cyan)">JavaScript/Node</div><h3 data-ar="منصة بث مباشر" data-en="Live Streaming Platform">منصة بث مباشر</h3><p data-ar="آلاف المستخدمين المتزامنين" data-en="Thousands of concurrent users">آلاف المستخدمين المتزامنين</p></div></div>
+    <div class="pf-card" data-c="php"><div class="pf-thumb" style="background:linear-gradient(135deg,#080d18,#14082a)"><div style="text-align:center"><div style="font-size:2.8rem">🐘</div><div style="color:var(--violet2);font-size:.68rem;letter-spacing:2px;margin-top:7px;font-family:'Space Mono',monospace">LARAVEL</div></div><div class="pf-ovl"><button class="btn-e btn-sm" onclick="showModal('منصة تجارة إلكترونية','متجر Laravel 11 متكامل مع بوابة دفع وإدارة مخزون وتقارير مبيعات تفصيلية.','E-Commerce Platform','Full Laravel 11 store with payment gateway, inventory management, and detailed sales reports.')">تفاصيل</button></div></div><div class="pf-meta"><div class="pf-cat" style="color:var(--violet2)">PHP/Laravel</div><h3 data-ar="منصة تجارة إلكترونية" data-en="E-Commerce Platform">منصة تجارة إلكترونية</h3><p data-ar="بوابة دفع وإدارة مخزون" data-en="Payment gateway & inventory management">بوابة دفع وإدارة مخزون</p></div></div>
+    <div class="pf-card" data-c="db"><div class="pf-thumb" style="background:linear-gradient(135deg,#080d18,#200814)"><div style="text-align:center"><div style="font-size:2.8rem">🗄️</div><div style="color:#EC4899;font-size:.68rem;letter-spacing:2px;margin-top:7px;font-family:'Space Mono',monospace">DATABASE</div></div><div class="pf-ovl"><button class="btn-e btn-sm" onclick="showModal('نظام إدارة مستشفى','قاعدة بيانات 40+ جدول مع استعلامات محسّنة تقلل وقت الاستجابة 95%.','Hospital Management System','40+ table database with optimized queries reducing response time by 95%.')">تفاصيل</button></div></div><div class="pf-meta"><div class="pf-cat" style="color:#EC4899">Database Design</div><h3 data-ar="نظام إدارة مستشفى" data-en="Hospital Management System">نظام إدارة مستشفى</h3><p data-ar="40+ جدول بأداء فائق" data-en="40+ tables with peak performance">40+ جدول بأداء فائق</p></div></div>
+    <div class="pf-card" data-c="brand"><div class="pf-thumb" style="background:linear-gradient(135deg,#080d18,#0a1020)"><div style="text-align:center"><div style="font-size:2.8rem">🎭</div><div style="color:var(--emerald);font-size:.68rem;letter-spacing:2px;margin-top:7px;font-family:'Space Mono',monospace">BRANDING</div></div><div class="pf-ovl"><button class="btn-e btn-sm" onclick="showModal('هوية وكالة سفر','هوية بصرية متكاملة: شعار + دليل العلامة + سوشيال ميديا + موقع ويب كامل.','Travel Agency Identity','Complete visual identity: logo + brand guide + social media + full website.')">تفاصيل</button></div></div><div class="pf-meta"><div class="pf-cat" style="color:var(--emerald)">Brand Identity</div><h3 data-ar="هوية وكالة سفر" data-en="Travel Agency Identity">هوية وكالة سفر</h3><p data-ar="هوية متكاملة من الشعار للموقع" data-en="Complete identity from logo to website">هوية متكاملة من الشعار للموقع</p></div></div>
+  </div></section>
+</div>
+
+<!-- ══════════ PAGE: IDENTITY ══════════ -->
+<div class="page" id="page-identity">
+  <section class="sec"><div class="sec-head rv"><div class="section-tag section-tag-v" data-ar="🎨 الهوية البصرية" data-en="🎨 Brand Identity">🎨 الهوية البصرية</div><h2 data-ar="نبني <span class='em-v'>هويتك الرقمية</span>" data-en="We Build Your <span class='em-v'>Digital Identity</span>">نبني <span class="em-v">هويتك الرقمية</span></h2><p data-ar="من الشعار إلى دليل العلامة الكامل — هوية تنافس عالمياً" data-en="From logo to full brand guide — an identity that competes globally">من الشعار إلى دليل العلامة الكامل — هوية تنافس عالمياً</p></div>
+  <div class="brand-grid">
+    <div class="brand-card rv"><div class="brand-prev" style="background:linear-gradient(135deg,#080d18,#0d2040)"><div style="text-align:center"><div style="font-size:2.4rem;font-family:'Outfit',sans-serif;font-weight:900;background:linear-gradient(130deg,#00E5A0,#22D3EE,#7C3AED,#F4C542);-webkit-background-clip:text;-webkit-text-fill-color:transparent">NX</div><div style="color:#00E5A0;font-size:.64rem;letter-spacing:3px;margin-top:5px;font-family:'Space Mono',monospace">NEXACODE</div><div style="display:flex;gap:7px;margin-top:10px;justify-content:center"><div style="width:15px;height:15px;border-radius:50%;background:#00E5A0"></div><div style="width:15px;height:15px;border-radius:50%;background:#7C3AED"></div><div style="width:15px;height:15px;border-radius:50%;background:#F4C542"></div></div></div></div><div class="brand-info"><h3 data-ar="هوية NexaCode" data-en="NexaCode Brand">هوية NexaCode</h3><p data-ar="زمردي + بنفسجي + ذهبي — مستقبل التصميم والبرمجة" data-en="Emerald + Violet + Gold — the future of design and code">زمردي + بنفسجي + ذهبي — مستقبل التصميم والبرمجة</p><div class="bpills"><span class="bpill">Logo</span><span class="bpill">Colors</span><span class="bpill">Typography</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.1s"><div class="brand-prev" style="background:linear-gradient(135deg,#0f1a10,#0a2010)"><div style="text-align:center;padding:18px"><div style="width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,#10B981,#34D399);display:flex;align-items:center;justify-content:center;margin:0 auto 9px;font-size:1.5rem">🌿</div><div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.1rem;color:#fff">NaturaMed</div><div style="color:#10B981;font-size:.62rem;letter-spacing:2px">HERBAL PHARMACY</div></div></div><div class="brand-info"><h3 data-ar="صيدلية نباتية" data-en="Herbal Pharmacy">صيدلية نباتية</h3><p data-ar="ألوان خضراء طبيعية تعكس الصحة والثقة" data-en="Natural greens reflecting health and trust">ألوان خضراء طبيعية تعكس الصحة والثقة</p><div class="bpills"><span class="bpill">Branding</span><span class="bpill">App Icon</span><span class="bpill">Packaging</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.2s"><div class="brand-prev" style="background:linear-gradient(135deg,#160a20,#220d30)"><div style="text-align:center;padding:18px"><div style="font-size:2rem;font-family:'Outfit',sans-serif;font-weight:900;background:linear-gradient(135deg,#8B5CF6,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">LUXE</div><div style="width:100%;height:2px;background:linear-gradient(90deg,transparent,#8B5CF6,#EC4899,transparent);margin:7px 0"></div><div style="color:rgba(255,255,255,.44);font-size:.57rem;letter-spacing:4px">FASHION BOUTIQUE</div></div></div><div class="brand-info"><h3 data-ar="بوتيك أزياء فاخر" data-en="Luxury Fashion Boutique">بوتيك أزياء فاخر</h3><p data-ar="بنفسجي وردي ناعم — فخامة هادئة" data-en="Soft violet and pink — quiet luxury">بنفسجي وردي ناعم — فخامة هادئة</p><div class="bpills"><span class="bpill">Logo</span><span class="bpill">Brand Guide</span><span class="bpill">Social</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.3s"><div class="brand-prev" style="background:linear-gradient(135deg,#1a0d06,#2a1408)"><div style="text-align:center;padding:16px"><div style="display:flex;align-items:center;gap:9px;justify-content:center"><div style="font-size:1.7rem">☕</div><div><div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.05rem;color:#D97706">BREW & CO</div><div style="color:rgba(255,255,255,.4);font-size:.57rem;letter-spacing:2px">SPECIALTY COFFEE</div></div></div></div></div><div class="brand-info"><h3 data-ar="كافيه متخصص" data-en="Specialty Coffee Shop">كافيه متخصص</h3><p data-ar="ذهبي بني دافئ — أصالة القهوة والحداثة" data-en="Warm brown gold — coffee authenticity meets modernity">ذهبي بني دافئ — أصالة القهوة والحداثة</p><div class="bpills"><span class="bpill">Full Brand</span><span class="bpill">App UI</span><span class="bpill">Website</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.4s"><div class="brand-prev" style="background:linear-gradient(135deg,#060e1a,#0a1628)"><div style="text-align:center;padding:16px"><div style="border:2px solid #00E5A0;border-radius:12px;padding:10px 18px;display:inline-block"><div style="font-family:'Space Mono',monospace;color:#00E5A0;font-size:.85rem;font-weight:700">&lt;TechStart/&gt;</div></div><div style="display:flex;justify-content:center;gap:5px;margin-top:10px"><span style="background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);color:#00E5A0;padding:3px 8px;border-radius:5px;font-size:.62rem">SaaS</span><span style="background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);color:#00E5A0;padding:3px 8px;border-radius:5px;font-size:.62rem">Startup</span></div></div></div><div class="brand-info"><h3 data-ar="ستارت-أب تقني" data-en="Tech Startup">ستارت-أب تقني</h3><p data-ar="هوية عصرية نظيفة لـ SaaS — تقنية ومبتكرة" data-en="Clean modern SaaS identity — technical and innovative">هوية عصرية نظيفة لـ SaaS — تقنية ومبتكرة</p><div class="bpills"><span class="bpill">Brand</span><span class="bpill">UI Kit</span><span class="bpill">Pitch Deck</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.5s"><div class="brand-prev" style="background:linear-gradient(135deg,#100a08,#1a100c)"><div style="text-align:center;padding:16px"><div style="font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:900;color:#EF4444;letter-spacing:-1px">SPORT<span style="color:#fff">HUB</span></div><div style="width:70%;height:2px;background:#EF4444;margin:5px auto"></div><div style="color:rgba(255,255,255,.38);font-size:.58rem;letter-spacing:3px">FITNESS & SPORTS</div></div></div><div class="brand-info"><h3 data-ar="منصة رياضية" data-en="Sports Platform">منصة رياضية</h3><p data-ar="أحمر ناري — طاقة وقوة وتحدي" data-en="Fiery red — energy, strength, and challenge">أحمر ناري — طاقة وقوة وتحدي</p><div class="bpills"><span class="bpill">Sports Brand</span><span class="bpill">App</span><span class="bpill">Merch</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.6s"><div class="brand-prev" style="background:linear-gradient(135deg,#080810,#0c0c1a)"><div style="text-align:center;padding:16px"><div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#F4C542,#D97706);display:flex;align-items:center;justify-content:center;margin:0 auto 7px;font-size:1.3rem">📚</div><div style="font-family:'Outfit',sans-serif;font-weight:900;color:#fff;font-size:1.02rem">EduPath</div><div style="color:#F4C542;font-size:.6rem;letter-spacing:2px">E-LEARNING</div></div></div><div class="brand-info"><h3 data-ar="منصة تعليمية" data-en="E-Learning Platform">منصة تعليمية</h3><p data-ar="ذهبي يوحي بالمعرفة والطموح" data-en="Gold evoking knowledge and ambition">ذهبي يوحي بالمعرفة والطموح</p><div class="bpills"><span class="bpill">E-Learning</span><span class="bpill">LMS</span><span class="bpill">Mobile App</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.7s"><div class="brand-prev" style="background:linear-gradient(135deg,#0a100a,#0f1c0f)"><div style="text-align:center;padding:16px"><div style="display:flex;align-items:center;gap:9px;justify-content:center"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#22C55E,#16A34A);display:flex;align-items:center;justify-content:center;font-size:1.1rem">🌱</div><div><div style="font-family:'Tajawal',sans-serif;font-weight:900;color:#fff;font-size:1.05rem">زرعة</div><div style="color:#22C55E;font-size:.58rem;letter-spacing:1px">AGRI TECH</div></div></div></div></div><div class="brand-info"><h3 data-ar="منصة تقنية زراعية" data-en="AgriTech Platform">منصة تقنية زراعية</h3><p data-ar="أخضر طبيعي + تقنية حديثة — التراث والابتكار" data-en="Natural green + modern tech — heritage meets innovation">أخضر طبيعي + تقنية حديثة — التراث والابتكار</p><div class="bpills"><span class="bpill">AgriTech</span><span class="bpill">App</span><span class="bpill">Dashboard</span></div></div></div>
+    <div class="brand-card rv" style="animation-delay:.8s"><div class="brand-prev" style="background:linear-gradient(135deg,#0d0d16,#16162a)"><div style="text-align:center;padding:16px"><div style="font-size:1.8rem;margin-bottom:7px">🏥</div><div style="font-family:'Outfit',sans-serif;font-weight:900;color:#fff;font-size:1rem">MedCenter</div><div style="color:rgba(255,255,255,.4);font-size:.6rem;letter-spacing:2px;margin-bottom:10px">HEALTHCARE</div><div style="display:flex;gap:6px;justify-content:center"><div style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.28);border-radius:7px;padding:5px 10px;color:#10B981;font-size:.66rem" data-ar="موقع" data-en="Website">موقع</div><div style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.28);border-radius:7px;padding:5px 10px;color:#10B981;font-size:.66rem" data-ar="تطبيق" data-en="App">تطبيق</div></div></div></div><div class="brand-info"><h3 data-ar="مركز طبي" data-en="Medical Center">مركز طبي</h3><p data-ar="هوية طبية موثوقة من الشعار للنظام الكامل" data-en="Trusted medical identity from logo to complete system">هوية طبية موثوقة من الشعار للنظام الكامل</p><div class="bpills"><span class="bpill">Healthcare</span><span class="bpill">App</span><span class="bpill">System UI</span></div></div></div>
+  </div>
+  <div style="text-align:center;margin-top:48px" class="rv"><button class="btn-v" onclick="navigate('contact')" data-ar="🎨 اطلب هويتك البصرية الآن" data-en="🎨 Request Your Brand Identity Now">🎨 اطلب هويتك البصرية الآن</button></div></section>
+</div>
+
+<!-- ══════════ PAGE: TEAM ══════════ -->
+<div class="page" id="page-team">
+  <section class="sec"><div class="sec-head rv"><div class="section-tag" data-ar="👥 فريقنا" data-en="👥 Our Team">👥 فريقنا</div><h2 data-ar="العقول التي <span class='em'>تصنع المعجزات</span>" data-en="The Minds That <span class='em'>Create Wonders</span>">العقول التي <span class="em">تصنع المعجزات</span></h2></div>
+  <div class="team-grid">
+    <div class="team-card rv" style="--tc:linear-gradient(90deg,#00E5A0,#22D3EE)"><div class="team-ava" style="background:rgba(0,229,160,.1)">🎨</div><h3 data-ar="سارة المصممة" data-en="Sarah the Designer">سارة المصممة</h3><div class="team-role">UX/UI Lead Designer</div><p data-ar="5 سنوات في تصميم التجربة — تؤمن أن كل نقرة يجب أن تشعر بالطبيعية" data-en="5 years in experience design — believes every click should feel natural">5 سنوات في تصميم التجربة — تؤمن أن كل نقرة يجب أن تشعر بالطبيعية</p><div class="t-skills"><span class="tsk">Figma</span><span class="tsk">Adobe XD</span><span class="tsk">User Research</span></div></div>
+    <div class="team-card rv" style="--tc:linear-gradient(90deg,#F4C542,#22D3EE);animation-delay:.1s"><div class="team-ava" style="background:rgba(244,197,66,.1)">⚛️</div><h3 data-ar="أحمد المبرمج" data-en="Ahmed the Developer">أحمد المبرمج</h3><div class="team-role">Senior Frontend Developer</div><p data-ar="React وNext.js هما نفسه — بنى 60+ مشروع Frontend من الصفر" data-en="React and Next.js are his second nature — built 60+ Frontend projects from scratch">React وNext.js هما نفسه — بنى 60+ مشروع Frontend من الصفر</p><div class="t-skills"><span class="tsk">React</span><span class="tsk">TypeScript</span><span class="tsk">Next.js</span></div></div>
+    <div class="team-card rv" style="--tc:linear-gradient(90deg,#7C3AED,#9D5CF6);animation-delay:.2s"><div class="team-ava" style="background:rgba(124,58,237,.1)">🐘</div><h3 data-ar="خالد الخلفيات" data-en="Khalid the Backend">خالد الخلفيات</h3><div class="team-role">PHP & Laravel Expert</div><p data-ar="بنى أنظمة تخدم مئات الآلاف — يكتب كوداً يقرأه البشر" data-en="Built systems serving hundreds of thousands — writes code humans can read">بنى أنظمة تخدم مئات الآلاف — يكتب كوداً يقرأه البشر</p><div class="t-skills"><span class="tsk">Laravel</span><span class="tsk">PHP 8</span><span class="tsk">Docker</span></div></div>
+    <div class="team-card rv" style="--tc:linear-gradient(90deg,#22D3EE,#00E5A0);animation-delay:.3s"><div class="team-ava" style="background:rgba(34,211,238,.1)">⚡</div><h3 data-ar="ليلى JS" data-en="Layla JS">ليلى JS</h3><div class="team-role">JavaScript & Node Specialist</div><p data-ar="تبني تطبيقات real-time تجعل المستخدمين يندهشون" data-en="Builds real-time applications that leave users in awe">تبني تطبيقات real-time تجعل المستخدمين يندهشون</p><div class="t-skills"><span class="tsk">Node.js</span><span class="tsk">Vue.js</span><span class="tsk">WebSocket</span></div></div>
+    <div class="team-card rv" style="--tc:linear-gradient(90deg,#EC4899,#7C3AED);animation-delay:.4s"><div class="team-ava" style="background:rgba(236,72,153,.1)">🗄️</div><h3 data-ar="عمر البيانات" data-en="Omar the Data Architect">عمر البيانات</h3><div class="team-role">Database Architect</div><p data-ar="يحول الاستعلامات البطيئة إلى سريعة — يصمم قواعد بيانات تدوم للأبد" data-en="Transforms slow queries to fast — designs databases built to last forever">يحول الاستعلامات البطيئة إلى سريعة — يصمم قواعد بيانات تدوم للأبد</p><div class="t-skills"><span class="tsk">MySQL</span><span class="tsk">MongoDB</span><span class="tsk">Redis</span></div></div>
+    <div class="team-card rv" style="--tc:linear-gradient(90deg,#F4C542,#00E5A0);animation-delay:.5s"><div class="team-ava" style="background:rgba(244,197,66,.1)">🚀</div><h3 data-ar="نورة DevOps" data-en="Noura DevOps">نورة DevOps</h3><div class="team-role">DevOps & Cloud Engineer</div><p data-ar="تضمن أن المنتج يعمل 24/7 بأعلى أداء — صاحبة عقلية المستحيل ممكن" data-en="Ensures the product runs 24/7 at peak performance — she believes nothing is impossible">تضمن أن المنتج يعمل 24/7 بأعلى أداء — صاحبة عقلية المستحيل ممكن</p><div class="t-skills"><span class="tsk">AWS</span><span class="tsk">Docker</span><span class="tsk">CI/CD</span></div></div>
+  </div></section>
+</div>
+
+<!-- ══════════ PAGE: CONTACT ══════════ -->
+<div class="page" id="page-contact">
+  <section class="sec"><div class="sec-head rv"><div class="section-tag" data-ar="📬 تواصل معنا" data-en="📬 Contact Us">📬 تواصل معنا</div><h2 data-ar="لنبني شيئاً <span class='em'>رائعاً معاً</span>" data-en="Let's Build Something <span class='em'>Amazing Together</span>">لنبني شيئاً <span class="em">رائعاً معاً</span></h2></div>
+  <div class="ct-wrap rv">
+    <div class="cinfo">
+      <h3 data-ar="ابدأ المحادثة 💬" data-en="Start the Conversation 💬">ابدأ المحادثة 💬</h3>
+      <p data-ar="شراكة حقيقية من أول نقاش حتى الإطلاق وما بعده. خميس نضال الجدي يقود كل مشروع شخصياً." data-en="A real partnership from first discussion to launch and beyond. Khamis Nedal Al-Jedi leads every project personally.">شراكة حقيقية من أول نقاش حتى الإطلاق وما بعده. خميس نضال الجدي يقود كل مشروع شخصياً.</p>
+      <div class="citem"><div class="cico">👤</div><div class="ctxt"><strong data-ar="المؤسس والمدير" data-en="Founder & Director">المؤسس والمدير</strong><span>خميس نضال الجدي · Khamis Nedal Al-Jedi</span></div></div>
+      <div class="citem"><div class="cico">📧</div><div class="ctxt"><strong data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</strong><a href="mailto:khamisaljedi@gmail.com">khamisaljedi@gmail.com</a></div></div>
+      <div class="citem"><div class="cico">📍</div><div class="ctxt"><strong data-ar="الموقع" data-en="Location">الموقع</strong><span data-ar="شارع صلاح الدين، البريج، قطاع غزة 🇵🇸" data-en="Salah Al-Din Street, Al-Bureij, Gaza Strip 🇵🇸">شارع صلاح الدين، البريج، قطاع غزة 🇵🇸</span></div></div>
+      <div class="citem"><div class="cico">🕐</div><div class="ctxt"><strong data-ar="ساعات العمل" data-en="Working Hours">ساعات العمل</strong><span data-ar="الأحد–الخميس: 9ص–6م" data-en="Sun–Thu: 9AM–6PM">الأحد–الخميس: 9ص–6م</span></div></div>
+      <div class="citem"><div class="cico">⚡</div><div class="ctxt"><strong data-ar="وقت الرد" data-en="Response Time">وقت الرد</strong><span data-ar="خلال 24 ساعة كحد أقصى" data-en="Within 24 hours maximum">خلال 24 ساعة كحد أقصى</span></div></div>
+      <br>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:6px">
+        <h4 style="font-family:'Outfit',sans-serif;font-weight:800;margin-bottom:13px;font-size:.9rem" data-ar="تواصل عبر" data-en="Connect Via">تواصل عبر</h4>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <a href="mailto:khamisaljedi@gmail.com" class="btn-e btn-sm">📧 Email</a>
+          <a href="https://wa.me/970599000000" class="btn-ghost btn-sm">💬 WhatsApp</a>
+          <a href="https://linkedin.com" class="btn-v btn-sm">💼 LinkedIn</a>
+          <a href="https://github.com" class="btn-ghost btn-sm">⌨️ GitHub</a>
+        </div>
+      </div>
+    </div>
+    <div class="cform">
+      <div class="f-row">
+        <div class="fg"><label data-ar="الاسم الكامل" data-en="Full Name">الاسم الكامل</label><input type="text" id="cf-name" data-ar-placeholder="محمد أحمد" data-en-placeholder="John Smith" placeholder="محمد أحمد"></div>
+        <div class="fg"><label data-ar="البريد الإلكتروني" data-en="Email Address">البريد الإلكتروني</label><input type="email" id="cf-email" placeholder="name@example.com"></div>
+      </div>
+      <div class="fg"><label data-ar="نوع المشروع" data-en="Project Type">نوع المشروع</label>
+        <select id="cf-type">
+          <option value="" data-ar="اختر تخصص المشروع" data-en="Select project type">اختر تخصص المشروع</option>
+          <option data-ar="تصميم UX/UI" data-en="UX/UI Design">تصميم UX/UI</option>
+          <option data-ar="تطوير Frontend" data-en="Frontend Development">تطوير Frontend</option>
+          <option data-ar="JavaScript / Node.js" data-en="JavaScript / Node.js">JavaScript / Node.js</option>
+          <option data-ar="PHP / Laravel" data-en="PHP / Laravel">PHP / Laravel</option>
+          <option data-ar="قواعد البيانات" data-en="Database Design">قواعد البيانات</option>
+          <option data-ar="هوية بصرية كاملة" data-en="Full Brand Identity">هوية بصرية كاملة</option>
+          <option data-ar="مشروع Full Stack" data-en="Full Stack Project">مشروع Full Stack</option>
+          <option data-ar="استشارة تقنية" data-en="Technical Consultation">استشارة تقنية</option>
+        </select>
+      </div>
+      <div class="fg"><label data-ar="الميزانية التقريبية" data-en="Approximate Budget">الميزانية التقريبية</label>
+        <select id="cf-budget">
+          <option value="" data-ar="اختر النطاق" data-en="Select range">اختر النطاق</option>
+          <option>< $300</option><option>$300 – $800</option><option>$800 – $2,000</option>
+          <option>$2,000 – $5,000</option><option>$5,000 – $10,000</option><option>> $10,000</option>
+        </select>
+      </div>
+      <div class="fg"><label data-ar="تفاصيل المشروع" data-en="Project Details">تفاصيل المشروع</label><textarea id="cf-msg" data-ar-placeholder="أخبرنا عن فكرتك، أهدافك، والمدة الزمنية المتوقعة..." data-en-placeholder="Tell us about your idea, goals, and expected timeline..." placeholder="أخبرنا عن فكرتك، أهدافك، والمدة الزمنية المتوقعة..."></textarea></div>
+      <button class="btn-e" style="width:100%;justify-content:center;font-size:.96rem;padding:16px;" onclick="sendForm()" data-ar="🚀 إرسال طلب المشروع" data-en="🚀 Send Project Request" id="send-btn">🚀 إرسال طلب المشروع</button>
+      <p style="text-align:center;color:var(--muted2);font-size:.76rem;margin-top:11px" data-ar="🔒 معلوماتك آمنة تماماً" data-en="🔒 Your information is completely secure">🔒 معلوماتك آمنة تماماً</p>
+    </div>
+  </div></section>
+</div>
+
+<!-- FOOTER -->
+<footer id="siteFooter">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <a href="#" class="logo-wrap" onclick="navigate('home');return false;" style="margin-bottom:3px">
+        <div class="logo-mark" style="width:36px;height:36px"><svg viewBox="0 0 56 56" fill="none" style="width:36px;height:36px;filter:drop-shadow(0 0 12px rgba(0,229,160,.4))"><defs><linearGradient id="fEG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00E5A0"/><stop offset="1" stop-color="#22D3EE"/></linearGradient><linearGradient id="fVG" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#7C3AED"/><stop offset="1" stop-color="#9D5CF6"/></linearGradient><linearGradient id="fGG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4C542"/><stop offset="1" stop-color="#F9D96A"/></linearGradient></defs><circle cx="28" cy="28" r="25" stroke="url(#fEG)" stroke-width="1" stroke-dasharray="5 3" opacity=".35"/><path d="M18 36V20L28 34V20" stroke="url(#fEG)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M31 24L38 34M38 24L31 34" stroke="url(#fVG)" stroke-width="1.8" stroke-linecap="round" opacity=".8"/><circle cx="28" cy="28" r="2.5" fill="url(#fGG)"/></svg></div>
+        <span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.28rem;background:linear-gradient(130deg,#00E5A0,#22D3EE,#7C3AED,#F4C542);-webkit-background-clip:text;-webkit-text-fill-color:transparent">NexaCode</span>
+      </a>
+      <p data-ar="ملتقى الإبداع والكود والمستقبل. من فلسطين للعالم — نبني تجارب رقمية استثنائية." data-en="The nexus of design, code, and the future. From Palestine to the world — building extraordinary digital experiences.">ملتقى الإبداع والكود والمستقبل. من فلسطين للعالم — نبني تجارب رقمية استثنائية.</p>
+      <div class="ft-social">
+        <a class="soc" href="mailto:khamisaljedi@gmail.com">📧</a>
+        <a class="soc" href="https://github.com">⌨️</a>
+        <a class="soc" href="https://linkedin.com">💼</a>
+        <a class="soc" href="https://twitter.com">🐦</a>
+        <a class="soc" href="https://dribbble.com">🏀</a>
+      </div>
+    </div>
+    <div class="ft-col"><h4 data-ar="الصفحات" data-en="Pages">الصفحات</h4><ul>
+      <li><a href="#" onclick="navigate('home');return false;" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+      <li><a href="#" onclick="navigate('about');return false;" data-ar="عن NexaCode" data-en="About NexaCode">عن NexaCode</a></li>
+      <li><a href="#" onclick="navigate('services');return false;" data-ar="خدماتنا" data-en="Services">خدماتنا</a></li>
+      <li><a href="#" onclick="navigate('portfolio');return false;" data-ar="الأعمال" data-en="Portfolio">الأعمال</a></li>
+      <li><a href="#" onclick="navigate('identity');return false;" data-ar="الهوية البصرية" data-en="Brand Identity">الهوية البصرية</a></li>
+      <li><a href="#" onclick="navigate('team');return false;" data-ar="الفريق" data-en="Team">الفريق</a></li>
+    </ul></div>
+    <div class="ft-col"><h4 data-ar="الخدمات" data-en="Services">الخدمات</h4><ul>
+      <li><a href="#" onclick="navigate('services');return false;">UX/UI Design</a></li>
+      <li><a href="#" onclick="navigate('services');return false;">Frontend Dev</a></li>
+      <li><a href="#" onclick="navigate('services');return false;">JavaScript / Node</a></li>
+      <li><a href="#" onclick="navigate('services');return false;">PHP / Laravel</a></li>
+      <li><a href="#" onclick="navigate('services');return false;" data-ar="قواعد البيانات" data-en="Databases">قواعد البيانات</a></li>
+      <li><a href="#" onclick="navigate('identity');return false;" data-ar="الهوية البصرية" data-en="Brand Identity">الهوية البصرية</a></li>
+    </ul></div>
+    <div class="ft-col"><h4 data-ar="تواصل" data-en="Contact">تواصل</h4><ul>
+      <li><a href="mailto:khamisaljedi@gmail.com">khamisaljedi@gmail.com</a></li>
+      <li><a href="#" data-ar="البريج، قطاع غزة 🇵🇸" data-en="Al-Bureij, Gaza Strip 🇵🇸">البريج، قطاع غزة 🇵🇸</a></li>
+      <li><a href="#" data-ar="ش. صلاح الدين" data-en="Salah Al-Din Street">ش. صلاح الدين</a></li>
+      <li><a href="#" onclick="navigate('contact');return false;" data-ar="نموذج التواصل" data-en="Contact Form">نموذج التواصل</a></li>
+    </ul></div>
+  </div>
+  <div class="ft-bot">
+    <p data-ar="© 2025 NexaCode · خميس نضال الجدي · صُنع بـ ❤️ في فلسطين 🇵🇸" data-en="© 2025 NexaCode · Khamis Nedal Al-Jedi · Made with ❤️ in Palestine 🇵🇸">© 2025 NexaCode · خميس نضال الجدي · صُنع بـ ❤️ في فلسطين 🇵🇸</p>
+    <p style="color:var(--muted);font-size:.75rem;font-family:'Space Mono',monospace">nexacode.run() · design∞code∞future</p>
+  </div>
+</footer>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"><span id="n-ico" style="font-size:1.3rem">✅</span><div><p id="n-title"></p><span id="n-sub"></span></div></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button onclick="closeModal()" style="position:absolute;top:18px;left:18px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--muted2);padding:5px 11px;cursor:none;font-family:'Outfit',sans-serif;font-size:.82rem">✕</button>
+    <h3 id="m-title" style="font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:900;margin:14px 0 14px"></h3>
+    <p id="m-desc" style="color:var(--muted2);line-height:1.85;margin-bottom:26px"></p>
+    <div style="display:flex;gap:11px;flex-wrap:wrap">
+      <button class="btn-e" onclick="navigate('contact');closeModal()" data-ar="ابدأ مشروعاً مشابهاً ←" data-en="Start a Similar Project ←">ابدأ مشروعاً مشابهاً ←</button>
+      <button class="btn-ghost" onclick="closeModal()" data-ar="عودة" data-en="Back">عودة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────
+let currentLang = 'ar';
+
+// ── CURSOR ──────────────────────────────
+const cur=document.getElementById('cur'),cring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-5+'px';cur.style.top=my-5+'px';});
+(function animR(){rx+=(mx-rx-15)*.11;ry+=(my-ry-15)*.11;cring.style.left=rx+'px';cring.style.top=ry+'px';requestAnimationFrame(animR);})();
+document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,.srv-card,.pf-card,.team-card,.skl,.brand-card,.val,.tech-p')){cur.classList.add('h');cring.classList.add('h');}});
+document.addEventListener('mouseout',e=>{if(e.target.closest('a,button,.srv-card,.pf-card,.team-card,.skl,.brand-card,.val,.tech-p')){cur.classList.remove('h');cring.classList.remove('h');}});
+
+// ── LANGUAGE TOGGLE ──────────────────────
+function toggleLang(){
+  currentLang = currentLang === 'ar' ? 'en' : 'ar';
+  const html = document.documentElement;
+  html.setAttribute('data-lang', currentLang);
+  html.setAttribute('lang', currentLang);
+  html.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+  document.getElementById('langFlag').textContent = currentLang === 'ar' ? '🇺🇸' : '🇸🇦';
+  document.getElementById('langLabel').textContent = currentLang === 'ar' ? 'EN' : 'AR';
+  document.getElementById('logo-sub-txt').textContent = currentLang === 'ar' ? 'nexus of design & code' : 'ملتقى التصميم والكود';
+  applyLang();
+  showNotif('🌐', currentLang==='en'?'Switched to English':'تم التغيير للعربية', currentLang==='en'?'All content updated':'تم تحديث كل المحتوى');
+}
+
+function applyLang(){
+  document.querySelectorAll('[data-ar]').forEach(el=>{
+    const val = el.getAttribute('data-'+currentLang);
+    if(val) el.innerHTML = val;
+  });
+  document.querySelectorAll('[data-ar-placeholder]').forEach(el=>{
+    const val = el.getAttribute('data-'+currentLang+'-placeholder');
+    if(val) el.placeholder = val;
+  });
+}
+
+// ── PAGE NAVIGATION ──────────────────────
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none';});
+  const el=document.getElementById('page-'+page);
+  if(!el)return;
+  el.style.display='block';
+  void el.offsetWidth;
+  el.classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>{a.classList.remove('active');if(a.dataset.page===page)a.classList.add('active');});
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeMob();
+  setTimeout(()=>{initReveal();if(page==='home')initCounters();},60);
+}
+(function(){document.querySelectorAll('.page').forEach(p=>{if(!p.classList.contains('active'))p.style.display='none';});})();
+
+// ── MOBILE ───────────────────────────────
+function toggleMob(){document.getElementById('navLinks').classList.toggle('open');}
+function closeMob(){document.getElementById('navLinks').classList.remove('open');}
+
+// ── REVEAL ───────────────────────────────
+function initReveal(){
+  const rvs=document.querySelectorAll('.rv:not(.vis)');
+  const obs=new IntersectionObserver((entries)=>{entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('vis'),i*70);});},{threshold:.07});
+  rvs.forEach(el=>obs.observe(el));
+}
+initReveal();
+
+// ── COUNTERS ─────────────────────────────
+let countersRan=false;
+function initCounters(){
+  if(countersRan)return;
+  const sb=document.querySelector('.stats-bar');if(!sb)return;
+  const obs=new IntersectionObserver((entries)=>{
+    if(entries[0].isIntersecting){
+      countersRan=true;
+      document.querySelectorAll('.stat-n').forEach(el=>{
+        const t=parseInt(el.dataset.target);let c=0;const step=t/55;
+        const timer=setInterval(()=>{c+=step;if(c>=t){c=t;clearInterval(timer);}el.textContent=Math.floor(c)+'+';},20);
+      });obs.disconnect();
+    }
+  },{threshold:.5});
+  obs.observe(sb);
+}
+initCounters();
+
+// ── PORTFOLIO FILTER ─────────────────────
+function filterPF(cat,btn){
+  document.querySelectorAll('.pf-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('.pf-card').forEach(card=>{
+    const c=card.dataset.c||'';card.style.display=(cat==='all'||c===cat)?'':'none';
+    if(cat==='all'||c===cat)card.style.animation='fadeUp .38s ease both';
+  });
+}
+
+// ── MODAL ────────────────────────────────
+function showModal(titleAr,descAr,titleEn,descEn){
+  document.getElementById('m-title').textContent=currentLang==='ar'?titleAr:titleEn;
+  document.getElementById('m-desc').textContent=currentLang==='ar'?descAr:descEn;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+// ── NOTIFICATION ─────────────────────────
+function showNotif(ico,title,sub,type='ok'){
+  const n=document.getElementById('notif');
+  n.style.borderColor=type==='err'?'rgba(239,68,68,.3)':'rgba(0,229,160,.25)';
+  document.getElementById('n-ico').textContent=ico;
+  document.getElementById('n-title').textContent=title;
+  document.getElementById('n-sub').textContent=sub;
+  n.classList.add('show');setTimeout(()=>n.classList.remove('show'),4200);
+}
+
+// ── CONTACT FORM ─────────────────────────
+function sendForm(){
+  const name=document.getElementById('cf-name').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const type=document.getElementById('cf-type').value;
+  const msg=document.getElementById('cf-msg').value.trim();
+  const isAr=currentLang==='ar';
+  if(!name){showNotif('⚠️',isAr?'أدخل اسمك':'Enter your name',isAr?'الاسم مطلوب':'Name is required','err');return;}
+  if(!email||!email.includes('@')){showNotif('⚠️',isAr?'بريد إلكتروني صحيح':'Valid email required',isAr?'تحقق من البريد':'Check your email','err');return;}
+  if(!type){showNotif('⚠️',isAr?'اختر نوع المشروع':'Select project type','','err');return;}
+  if(!msg){showNotif('⚠️',isAr?'اكتب تفاصيل المشروع':'Describe your project','','err');return;}
+  const btn=document.getElementById('send-btn');
+  btn.textContent=isAr?'⏳ جارٍ الإرسال...':'⏳ Sending...';btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent=isAr?'✅ تم الإرسال!':'✅ Sent!';btn.style.background='linear-gradient(135deg,#10B981,#34D399)';
+    showNotif('✅',isAr?'تم إرسال طلبك!':'Request Sent!',isAr?'سيتواصل معك خميس نضال الجدي قريباً':'Khamis Nedal Al-Jedi will contact you soon');
+    setTimeout(()=>{btn.textContent=isAr?'🚀 إرسال طلب المشروع':'🚀 Send Project Request';btn.disabled=false;btn.style.background='';},4000);
+  },1800);
+}
+</script>
+</body>
+</html>
